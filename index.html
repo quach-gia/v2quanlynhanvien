@@ -13519,6 +13519,11 @@ function _dkBat(){return !!_dk.cfg;}               // đang đăng ký riêng t�
 function _dkSegs(s,e){var a=String(s||'').split(','),b=String(e||'').split(','),o=[];for(var i=0;i<a.length;i++)if(a[i])o.push({s:a[i],e:b[i]||''});return o;}
 function _dkGioTxt(s,e){return _dkSegs(s,e).map(function(x){return x.s+'-'+x.e;}).join(' · ');}
 function _dkGioGon(s,e){return _dkSegs(s,e).map(function(x){return x.s.replace(':00','')+'-'+x.e.replace(':00','');}).join(' / ');}
+// Kiểu đăng ký "chỉ chọn ngày nghỉ" (kieu:'nghi', mặc định của Bếp): ngày ĐI LÀM lưu là dòng KHÔNG giờ, lý do = '[LAM]' (+ ghi chú). Máy chủ giữ nguyên.
+var _DK_LAM='[LAM]';
+function _dkLaLam(r){return !!r&&!normalizeTime((r.start||'')+'')&&String(r.offReason||'').indexOf(_DK_LAM)===0;}
+function _dkGhiChu(r){var t=String((r&&r.offReason)||'').trim();if(t.indexOf(_DK_LAM)===0)t=t.substring(_DK_LAM.length).trim();if(t==='OFF'||t==='undefined'||t==='null')t='';return t;}
+function _dkKieu(c){var d=_dk.cfg&&_dk.cfg[c];return d&&d.kieu==='nghi'?'nghi':'ca';}
 // Trang này có được gửi lệnh ghi đăng ký ca không? '' = được; khác '' = lời báo vì sao không.
 function _dkChiXem(){
     if(typeof NC_XEMTHU!=='undefined'&&NC_XEMTHU)return 'Bản xem thử: chỉ xem, không lưu và không phát gì cho nhân viên. 預覽版：僅供檢視，不會儲存或發布。';
@@ -13616,15 +13621,16 @@ function _dkKiem(cfg){
             var loi=_dkCaLoi(x);
             if(loi)throw new Error('Ca "'+x.n+'" ('+t+', '+_dkGioTxt(x.s,x.e)+'): '+loi);
         });
-        if(d.on&&!(d.ca||[]).length&&!(d.khac|0))throw new Error(t+': phải có ít nhất 1 ca cho chọn, hoặc cho ghi "Thời gian khác". 至少要有一個班別或開放其他時段');
+        if(d.on&&d.kieu!=='nghi'&&!(d.ca||[]).length&&!(d.khac|0))throw new Error(t+': phải có ít nhất 1 ca cho chọn, hoặc cho ghi "Thời gian khác". 至少要有一個班別或開放其他時段');
     });
 }
 function _dkGoi(cfg){var s='DK1'+JSON.stringify(cfg);if(s.length>_DK_MAX)throw new Error('Nội dung quy tắc quá dài ('+s.length+' ký tự, tối đa '+_DK_MAX+'). Hãy rút ngắn ghi chú hoặc bớt ca. 設定內容過長');return s;}
 function _dkMacDinh(s,e){
-    function bp(c,multi){return {on:1,s:s,e:e,ca:_dkCaMacDinh(c),multi:multi,khac:1,offWE:1,note:''};}
+    // Bếp: chỉ chọn ngày nghỉ (+ ghi chú nếu cần), chủ tự xếp ca A/B/C. Phục vụ: chọn ca từng ngày.
+    function bp(c,kieu,multi,offWE){return {on:1,s:s,e:e,kieu:kieu,ca:_dkCaMacDinh(c),multi:multi,khac:1,offWE:offWE,note:''};}
     var nv=_dkNv(),x=_dkGoiYThem();
     Object.keys(x).forEach(function(id){if(!nv[id]||nv[id]===x[id])delete x[id];});
-    return {v:1,t:'',cu:1,B:bp('B',0),P:bp('P',1),nv:nv,x:x};
+    return {v:1,t:'',cu:1,B:bp('B','nghi',0,0),P:bp('P','ca',1,1),nv:nv,x:x};
 }
 // Khoá đăng ký. Không tham số = bộ phận + 2 ô ngày đang hiện; chưa bật -> khoá kiểu cũ.
 function _dkKey(c,s,e){
@@ -13815,9 +13821,8 @@ function _dkBatLen(){
             if(!confirm((cong==='cu'?'⚠ CHÚ Ý: trang đăng ký ca của nhân viên trên mạng hiện VẪN LÀ BẢN CŨ (chưa có mẫu theo bộ phận).\nNếu bật bây giờ, nhân viên chỉ thấy "Đăng ký đã bị khóa" cho tới khi trang mới được đưa lên. Nên nhờ người phụ trách đưa trang mới lên trước rồi hãy bật.\n員工登記頁面仍是舊版，建議先更新再啟用\n\n':'')
                 +'Bật đăng ký ca RIÊNG cho Bếp và Phục vụ?\n啟用廚房／服務分開登記？\n\n'
                 +'• Kỳ đăng ký 登記期間: '+isoToDDMMYYYY(s)+' – '+isoToDDMMYYYY(e)+' cho cả hai (sau này mỗi bộ phận tự đổi được)\n'
-                +'• Bếp 廚房: mỗi ngày chọn 1 ca 每天選一班 — '+ds('B')+'\n'
-                +'• Phục vụ 服務: được chọn nhiều ca 可選多班 — '+ds('P')+'\n'
-                +'• Cả hai được ghi "Thời gian khác" (1 đoạn giờ); nghỉ Thứ 7 / Chủ nhật phải ghi lý do\n'
+                +'• Bếp 廚房: CHỈ CHỌN NGÀY NGHỈ, có ô ghi chú nếu cần (không chọn ca — chị tự xếp ca A/B/C) 只選休假日，可加備註，由主管排班\n'
+                +'• Phục vụ 服務: được chọn nhiều ca 可選多班 — '+ds('P')+'; được ghi "Thời gian khác" (1 đoạn giờ); nghỉ Thứ 7 / Chủ nhật phải ghi lý do\n'
                 +(them?'• Được đăng ký thêm ở bộ phận thứ hai 可加登另一部門: '+them+'\n':'')
                 +'• Mẫu đăng ký cũ sẽ bị khoá (nhân viên tải lại trang là thấy mẫu mới) 舊表單將鎖定\n\n'
                 +'Mọi thứ đổi được ở nút "Quy tắc đăng ký". Từ lúc bật, chỉ quản lý đăng ký ca ở trang này (không dùng trang quản lý cũ).'
@@ -14045,6 +14050,11 @@ function renderRegTableFlex(regs,startDate,endDate){
                     else h+='<div class="dkNgoai" style="background:#fff3e0;color:#e65100;padding:2px 4px;border-radius:4px;font-weight:700;font-size:10px;margin-bottom:1px;border:1px dashed #fb8c00;white-space:nowrap" title="Giờ tự ghi, không thuộc danh sách ca 自填時段">'+_dkEsc(m.s)+' - '+_dkEsc(m.e)+'</div>';
                 });
                 h+='</td>';
+            }else if(_dkLaLam(reg)){                                               // kiểu "chỉ chọn ngày nghỉ": ngày đi làm, chủ tự xếp ca
+                var gc=_dkGhiChu(reg);
+                h+=mo+'" title="Đi làm — chị xếp ca ở tab Lịch làm. Bấm để sửa 上班（由主管排班）"><div style="background:#e8f5e9;color:#2e7d32;padding:2px 4px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #a5d6a7">Làm 上班</div>';
+                if(gc)h+='<div class="dkGhiChu" style="font-size:9px;color:#1565c0;margin-top:2px;font-weight:600;background:#e3f2fd;padding:2px 5px;border-radius:4px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+_dkEsc(gc)+'"><i class="fas fa-comment-dots" style="font-size:8px;margin-right:2px"></i>'+_dkEsc(gc)+'</div>';
+                h+='</td>';
             }else if(reg){
                 var offR=reg.offReason?String(reg.offReason).trim():'';if(offR==='OFF'||offR==='undefined'||offR==='null')offR='';
                 h+=mo+'" title="Bấm để sửa 點擊修改"><div style="background:#ffcdd2;color:#b71c1c;padding:2px 4px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #ef9a9a">OFF</div>';
@@ -14070,6 +14080,7 @@ function _dkMoSua(td){
     var id=_dkDongCuaEmp(td),d=td.getAttribute('data-d'),emp=employees.find(function(e){return e.id===id;});
     if(!emp){alert('Mã "'+id+'" không có trong danh sách nhân viên nên không sửa từng ngày được — chỉ xoá được (bấm biểu tượng thùng rác cạnh tên).\n此代號不在員工名單內，只能刪除');return;}
     var r=(_dk.o[id]||{})[d];
+    if(_dkLaLam(r)||(_dkBat()&&_dkKieu(_dk.dept)==='nghi'&&!(r&&r.start))){_dkSuaNghi(id,d,r);return;}
     if(r&&r.start)openRegEdit(id,d,r.start,r.end);
     else if(r)openRegEdit(id,d,'','',String(r.offReason||'').trim()||'OFF');
     else openRegEdit(id,d,'','');
@@ -14077,6 +14088,32 @@ function _dkMoSua(td){
 function _dkXoaHet(el){
     var id=_dkDongCuaEmp(el),emp=employees.find(function(e){return e.id===id;});
     deleteAllRegForEmp(id,emp?emp.name:id);
+}
+// ----- cửa sổ sửa 1 ô khi bộ phận đăng ký kiểu "chỉ chọn ngày nghỉ": Đi làm / Nghỉ + ghi chú -----
+function _dkSuaNghi(empId,dateKey,r){
+    closeRegEdit();
+    regEditState.empId=empId;regEditState.dateKey=dateKey;regEditState.shifts=[];
+    var emp=employees.find(function(e){return e.id===empId;}),off=!!r&&!r.start&&!_dkLaLam(r),gc=r?_dkGhiChu(r):'';
+    var nut='border:none;border-radius:8px;padding:10px;cursor:pointer;font-size:13px',chon='flex:1;display:flex;gap:6px;align-items:center;justify-content:center;padding:10px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;';
+    var h='<div id="regEditModal" onclick="if(event.target===this)closeRegEdit()" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center"><div style="background:white;border-radius:14px;padding:20px;width:360px;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.3)">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div style="font-weight:700;font-size:15px">Sửa đăng ký 修改登記 — '+_DK_TEN2[_dk.dept]+'</div><div style="font-size:12px;color:#666">'+_dkEsc(emp?emp.name:empId)+' — '+_dkThuNgay(dateKey)+'</div></div><button onclick="closeRegEdit()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999">&times;</button></div>';
+    if(!r)h+='<div style="font-size:12px;color:#888;margin-bottom:8px">Ngày này nhân viên chưa đăng ký. 此日尚未登記</div>';
+    h+='<div style="display:flex;gap:8px;margin-bottom:10px"><label style="'+chon+'background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7"><input type="radio" name="dkSn" id="dkSnLam"'+(off?'':' checked')+'> Đi làm 上班</label><label style="'+chon+'background:#ffebee;color:#c62828;border:1px solid #ef9a9a"><input type="radio" name="dkSn" id="dkSnOff"'+(off?' checked':'')+'> Nghỉ 休假</label></div>';
+    h+='<input type="text" id="dkSnNote" maxlength="100" value="'+_dkEsc(gc)+'" placeholder="Ghi chú / lý do (nếu cần) 備註（選填）" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-bottom:12px">';
+    h+='<div style="margin-bottom:10px;padding:8px;background:#e3f2fd;border-radius:8px;border:1px solid #90caf9;display:flex;align-items:center;gap:8px"><i class="fas fa-redo" style="color:#1565c0;font-size:12px"></i><span style="font-size:12px;color:#1565c0">NV hết lượt sửa? 員工已用完次數？</span><button onclick="bossResetRegEdit(\''+_dkEsc(empId)+'\')" style="margin-left:auto;background:#1565c0;color:white;border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:11px;font-weight:600">Reset lượt sửa</button></div>';
+    h+='<div style="display:flex;gap:8px"><button id="dkSnLuu" onclick="_dkSuaNghiLuu()" style="flex:1;background:#2e7d32;color:white;font-weight:700;'+nut+'"><i class="fas fa-save"></i> Lưu 儲存</button>'+(r?'<button onclick="regEditDelete()" style="background:#c62828;color:white;'+nut+'"><i class="fas fa-trash"></i> Xóa</button>':'')+'<button onclick="closeRegEdit()" style="background:#eee;color:#333;'+nut+'">Hủy</button></div></div></div>';
+    document.body.insertAdjacentHTML('beforeend',h);
+}
+function _dkSuaNghiLuu(){
+    if(_dkChan())return;
+    var empId=regEditState.empId,dateKey=regEditState.dateKey,off=document.getElementById('dkSnOff').checked;
+    var note=document.getElementById('dkSnNote').value.replace(/\s+/g,' ').trim().replace(/^\[LAM\]\s*/i,'').substring(0,100);
+    var row={date:dateKey,start:'',end:'',isOff:off,offReason:off?(note||'OFF'):(_DK_LAM+(note?' '+note:''))};
+    var nut=document.getElementById('dkSnLuu');if(nut){nut.disabled=true;nut.style.opacity='.6';}
+    portalApiCall({action:'bossEditRegistration',bossPassword:empPortalConfig.bossPassword,empId:empId,weekKey:_dkKey(),dateKey:dateKey,shiftsJson:JSON.stringify([row])},function(res){
+        if(!res||!res.success){alert('Lỗi 錯誤: '+((res&&res.error)||''));if(nut){nut.disabled=false;nut.style.opacity='';}return;}
+        _dkToast('Đã cập nhật 已更新 '+empId);closeRegEdit();loadRegistrationView();
+    });
 }
 // ----- cửa sổ sửa 1 ô của chủ: thêm hàng "chọn nhanh ca của bộ phận" -----
 function openRegEdit(empId,dateKey,startStr,endStr,offReason){
@@ -14121,7 +14158,7 @@ function _dkRewriteEmp(empId,wk,sua,cb){
                     if(lan<3){ghi(lan+1);return;}
                     window._dkChuaGhi={empId:empId,weekKey:wk,rows:rows};        // giữ lại để nhập lại
                     alert('ĐÃ XOÁ nhưng CHƯA GHI LẠI được '+rows.length+' ngày còn lại của '+empId+' ('+((w&&w.error)||'lỗi mạng')+').\nHãy chụp màn hình này rồi nhập lại các ngày sau bằng cách bấm vào từng ô:\n'
-                        +rows.map(function(r){return _dkThuNgay(r.date)+': '+(r.start?_dkGioTxt(r.start,r.end):'OFF'+(r.offReason&&r.offReason!=='OFF'?' ('+r.offReason+')':''));}).join('\n')+'\n\n已刪除但尚未寫回，請依上列內容重新輸入');
+                        +rows.map(function(r){return _dkThuNgay(r.date)+': '+(r.start?_dkGioTxt(r.start,r.end):_dkLaLam(r)?'Đi làm'+(_dkGhiChu(r)?' ('+_dkGhiChu(r)+')':''):'OFF'+(r.offReason&&r.offReason!=='OFF'?' ('+r.offReason+')':''));}).join('\n')+'\n\n已刪除但尚未寫回，請依上列內容重新輸入');
                     cb(false);
                 });
             };
@@ -14167,7 +14204,7 @@ function _dkLamBenKia(c,sISO,eISO,cb){
     (function tiep(){
         if(i>=keys.length){cb(m);return;}
         portalApiCall({action:'getRegistrations',bossPassword:empPortalConfig.bossPassword,weekKey:keys[i++]},function(res){
-            if(res&&res.success)(res.registrations||[]).forEach(function(r){m[String(r.empId).trim()+'|'+normalizeDate(r.date)]=normalizeTime(r.start||'')?1:0;});   // dòng sau thắng
+            if(res&&res.success)(res.registrations||[]).forEach(function(r){m[String(r.empId).trim()+'|'+normalizeDate(r.date)]=(normalizeTime(r.start||'')||_dkLaLam(r))?1:0;});   // dòng sau thắng
             tiep();
         });
     })();
@@ -14187,7 +14224,7 @@ function _dkOCoCa(dateISO,emp){
     return out;
 }
 function _dkPlan(regs,c,benKia,sISO,eISO){
-    var plan={them:[],trung:[],khac:[],boqua:[]},last={},ten=_dkTen(c),tenKia=_dkTen(c==='B'?'P':'B'),caB=c==='B'?_dkCaHop('B'):[];
+    var plan={them:[],trung:[],khac:[],boqua:[],lam:[]},last={},ten=_dkTen(c),tenKia=_dkTen(c==='B'?'P':'B'),caB=c==='B'?_dkCaHop('B'):[];
     benKia=benKia||{};
     regs.forEach(function(r){var id=String(r.empId).trim(),d=normalizeDate(r.date);if(!id||!d||d.indexOf('NaN')>=0)return;last[id+'|'+d]=r;});     // cùng người cùng ngày: dòng sau thắng
     Object.keys(last).sort().forEach(function(k){
@@ -14197,6 +14234,7 @@ function _dkPlan(regs,c,benKia,sISO,eISO){
         if(!emp){bo('mã không có trong danh sách nhân viên 不明代號',id);return;}
         if(emp.endDate){bo('đã nghỉ việc 已離職');return;}
         if(!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)||(sISO&&dateISO<sISO)||(eISO&&dateISO>eISO)){bo('ngày nằm ngoài kỳ 不在期間內');return;}
+        if(_dkLaLam(r)){plan.lam.push({id:id,name:emp.name,date:dateISO,vi:_dkGhiChu(r)});return;}     // kiểu "chỉ chọn ngày nghỉ": ngày đi làm -> không ghi gì, chủ tự xếp ca
         var nha=_dkNha(emp,dateISO),cheo=nha!==ten;
         var st=normalizeTime(r.start||''),en=normalizeTime(r.end||''),muon,key;
         var noiKhac=_dkOCoCa(dateISO,emp).filter(function(o){return o.bp!==ten;});     // hôm đó đang có ca ở bộ phận khác (mỗi ngày một bộ phận)
@@ -14297,14 +14335,17 @@ function _dkHoi(plan,c,sISO,eISO,khongLayDuocCloud){
         +'• Thêm mới 新增 (lịch đang trống): <b>'+plan.them.length+'</b> ô<br>'
         +'• Đã trùng khớp 已相同: <b>'+plan.trung.length+'</b> ô<br>'
         +'• <span style="color:#e65100">Khác với lịch đã xếp 與已排班表不同: <b>'+plan.khac.length+'</b> ô</span><br>'
-        +'• Bỏ qua 略過: <b>'+plan.boqua.length+'</b> dòng</div>';
+        +'• Bỏ qua 略過: <b>'+plan.boqua.length+'</b> dòng'
+        +(plan.lam.length?'<br>• <span style="color:#2e7d32">Ngày ĐI LÀM (không ghi gì — chị tự xếp ca ở tab Lịch làm) 上班日（不寫入，由主管排班）: <b id="dkHoiLam">'+plan.lam.length+'</b> ngày</span>':'')+'</div>';
+    var lamGc=plan.lam.filter(function(it){return it.vi;});
+    if(lamGc.length)h+='<div style="font-size:12px;font-weight:700;margin:8px 0 2px;color:#2e7d32">Ghi chú của ngày đi làm 上班日備註:</div>'+tb+lamGc.map(function(it){return dong(it,'');}).join('')+'</table>';
     if(plan.khac.length)h+='<div style="font-size:12px;font-weight:700;margin:8px 0 2px;color:#e65100">Ô khác với lịch đã xếp (lịch hiện tại → đăng ký) 與已排班表不同:</div>'+tb+plan.khac.map(function(it){return dong(it,'khac');}).join('')+'</table>';
     if(plan.boqua.length)h+='<div style="font-size:12px;font-weight:700;margin:8px 0 2px">Bỏ qua 略過:</div>'+tb+plan.boqua.map(function(it){return dong(it,'');}).join('')+'</table>';
     h+='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">';
     if(plan.them.length||plan.trung.length||plan.khac.length){
         h+='<button id="dkHoiTrong" onclick="_dkLam(false)" style="flex:2;min-width:180px;background:#2e7d32;color:white;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;font-size:13px">Chỉ điền ô còn trống 只填空格 ('+plan.them.length+')</button>';
         if(plan.khac.length)h+='<button id="dkHoiGhiDe" onclick="_dkLam(true)" style="flex:2;min-width:180px;background:#e65100;color:white;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;font-size:13px">Điền ô trống + ghi đè '+plan.khac.length+' ô đã xếp 連同覆蓋</button>';
-    }else h+='<div id="dkHoiTrongRong" style="flex:3;font-size:13px;color:#888;align-self:center">Chưa có đăng ký nào để chuyển sang lịch. 目前沒有可轉入的登記</div>';
+    }else h+='<div id="dkHoiTrongRong" style="flex:3;font-size:13px;color:#888;align-self:center">'+(plan.lam.length?'Không có ngày nghỉ nào cần ghi vào lịch. 沒有需要寫入的休假日':'Chưa có đăng ký nào để chuyển sang lịch. 目前沒有可轉入的登記')+'</div>';
     h+='<button id="dkHoiHuy" onclick="_dkDongHoi()" style="flex:1;background:#eee;color:#333;border:none;border-radius:8px;padding:10px;cursor:pointer;font-size:13px">'+((plan.them.length||plan.trung.length||plan.khac.length)?'Hủy 取消':'Đóng 關閉')+'</button></div></div></div>';
     _dkDongHoi();document.body.insertAdjacentHTML('beforeend',h);
 }
@@ -14353,6 +14394,9 @@ function _dkOpenRules(){
     h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-weight:700;font-size:15px;color:'+(c==='B'?'#8B0000':'#1565c0')+'"><i class="fas fa-sliders-h"></i> Quy tắc đăng ký 登記規則 — '+ten2+'</div><button onclick="_dkDongRules()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999">&times;</button></div>';
     h+='<div style="font-size:11px;color:#888;margin-bottom:8px">Nhân viên '+ten+' sẽ thấy đúng các lựa chọn dưới đây khi mở trang đăng ký ca. Muốn sửa quy tắc của bộ phận kia: đóng cửa sổ này, bấm nút bộ phận kia rồi mở lại.<br>員工登記時會看到以下內容；如要修改另一部門，請關閉後切換部門再開啟</div>';
     h+='<label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;background:#f5f5f5;border-radius:8px;padding:8px 10px;cursor:pointer"><input type="checkbox" id="dkR_on"'+(d.on?' checked':'')+' style="width:18px;height:18px"> Mở đăng ký ca cho '+ten2+' 開放登記</label>';
+    var nghi=d.kieu==='nghi';
+    h+='<div style="'+nhan+'">Cách đăng ký 登記方式</div><select id="dkR_kieu" onchange="document.getElementById(\'dkR_caBox\').style.display=this.value===\'nghi\'?\'none\':\'\'" style="'+sel+'">'+o+'nghi"'+(nghi?' selected':'')+'>Chỉ chọn ngày NGHỈ (+ ghi chú nếu cần) — chị tự xếp ca 只選休假日（可加備註），由主管排班</option>'+o+'ca"'+(nghi?'':' selected')+'>Chọn ca làm từng ngày 每天選班</option></select>';
+    h+='<div id="dkR_caBox"'+(nghi?' style="display:none"':'')+'>';
     h+='<div style="'+nhan+'">Ca cho nhân viên chọn 可選班別 <span style="font-weight:400;color:#888">(lấy từ danh mục ca của '+ten+' 取自班別表)</span></div><div id="dkR_ca" style="border:1px solid #eee;border-radius:8px;padding:4px 8px;max-height:210px;overflow-y:auto">';
     rows.forEach(function(r,i){
         h+='<label style="display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 0;cursor:pointer;border-bottom:1px solid #fafafa"><input type="checkbox" class="dkR_ca" data-i="'+i+'"'+(r.chon?' checked':'')+(r.loi?' disabled':'')+' style="width:16px;height:16px"><span style="width:10px;height:10px;border-radius:50%;background:'+_dkEsc(r.ca.c||'#ccc')+';flex-shrink:0"></span><b style="min-width:64px">'+_dkEsc(r.ca.n)+'</b><span style="color:#666">'+_dkEsc(_dkGioTxt(r.ca.s,r.ca.e))+'</span>'
@@ -14362,6 +14406,7 @@ function _dkOpenRules(){
     h+='</div>'+(trung?'<div style="color:#888;font-size:11px;margin-top:3px">Danh mục có ca trùng giờ — ở đây chỉ hiện ca đứng trước. 重複時段只顯示第一個</div>':'');
     h+='<div style="'+nhan+'">Mỗi ngày 每天</div><select id="dkR_multi" style="'+sel+'">'+o+'0"'+(d.multi?'':' selected')+'>chỉ được chọn 1 ca 只能選一班</option>'+o+'1"'+(d.multi?' selected':'')+'>được chọn nhiều ca (không trùng giờ) 可選多班（時間不可重疊）</option></select>';
     h+='<div style="'+nhan+'">"Thời gian khác" (nhân viên tự ghi giờ) 其他時段</div><select id="dkR_khac" style="'+sel+'">'+o+'0"'+((d.khac|0)===0?' selected':'')+'>không cho 不開放</option>'+o+'1"'+((d.khac|0)===1?' selected':'')+'>cho ghi 1 đoạn giờ 可填一段</option>'+o+'2"'+((d.khac|0)===2?' selected':'')+'>cho ghi tới 2 đoạn giờ (ca gãy) 可填兩段</option></select>';
+    h+='</div>';
     h+='<div style="'+nhan+'">Lý do nghỉ (OFF) 請假原因</div><select id="dkR_off" style="'+sel+'">'+o+'0"'+((d.offWE|0)===0&&d.offWE!==undefined?' selected':'')+'>không bắt buộc 不必填</option>'+o+'1"'+(d.offWE===undefined||(d.offWE|0)===1?' selected':'')+'>bắt buộc khi nghỉ Thứ 7, Chủ nhật 週六日必填</option>'+o+'2"'+((d.offWE|0)===2?' selected':'')+'>bắt buộc mọi ngày nghỉ 每次必填</option></select>';
     h+='<div style="'+nhan+'">Ghi chú hiện đầu trang đăng ký của nhân viên '+ten+' 給員工的備註</div><textarea id="dkR_note" maxlength="300" placeholder="Ví dụ: Mỗi người đăng ký ít nhất 4 ngày làm trong tuần. 例：每人每週至少登記 4 天" style="width:100%;height:54px;padding:6px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-family:inherit;box-sizing:border-box">'+_dkEsc(d.note||'')+'</textarea>';
     h+='<div style="'+nhan+'">Người của bộ phận khác được đăng ký THÊM ở '+ten+' 其他部門可加登的人</div><div style="border:1px solid #eee;border-radius:8px;padding:6px 8px;max-height:110px;overflow-y:auto">';
@@ -14381,7 +14426,8 @@ function _dkSaveRules(){
     d.khac=parseInt(document.getElementById('dkR_khac').value,10)||0;
     d.offWE=parseInt(document.getElementById('dkR_off').value,10)||0;
     d.note=document.getElementById('dkR_note').value.replace(/\s+/g,' ').trim().substring(0,300);
-    if(d.on&&!d.ca.length&&!d.khac){alert('Phải có ít nhất 1 ca cho chọn, hoặc cho ghi "Thời gian khác". 至少要有一個班別或開放其他時段');return;}
+    d.kieu=document.getElementById('dkR_kieu').value==='nghi'?'nghi':'ca';
+    if(d.on&&d.kieu!=='nghi'&&!d.ca.length&&!d.khac){alert('Phải có ít nhất 1 ca cho chọn, hoặc cho ghi "Thời gian khác". 至少要有一個班別或開放其他時段');return;}
     var x=cfg.x||{};Object.keys(x).forEach(function(id){if(x[id]===c)delete x[id];});
     document.querySelectorAll('#dkRules .dkR_x').forEach(function(cb){if(cb.checked)x[cb.value]=c;});
     cfg.x=x;cfg.cu=document.getElementById('dkR_cu').checked?1:0;
@@ -14407,7 +14453,7 @@ function bossViewRegistrations(){
         regs.slice(0,600).forEach(function(r){
             var id=String(r.empId).trim(),emp=employees.find(function(e){return e.id===id;}),wk=String(r.weekKey||''),bp=/~B$/.test(wk)?'Bếp 廚房':(/~P$/.test(wk)?'Phục vụ 服務':'mẫu chung 共用');
             var st=normalizeTime(r.start||''),lay=r.registeredAt?new Date(r.registeredAt):null;
-            h+='<tr style="border-bottom:1px solid #eee"><td style="padding:5px;font-weight:700;white-space:nowrap">'+_dkEsc(_dkThuNgay(normalizeDate(r.date)))+'</td><td style="padding:5px">'+bp+'</td><td style="padding:5px">'+_dkEsc(emp?emp.name:id)+' <span style="color:#888;font-size:10px">('+_dkEsc(id)+')</span></td><td style="padding:5px;color:'+(st?'#1565c0':'#c62828')+';font-weight:600">'+(st?_dkEsc(_dkGioTxt(st,normalizeTime(r.end||''))):'OFF')+'</td><td style="padding:5px;color:#888;font-size:10px">'+(lay&&!isNaN(lay.getTime())?_dkEsc(lay.toLocaleString('vi-VN')):'')+'</td></tr>';
+            h+='<tr style="border-bottom:1px solid #eee"><td style="padding:5px;font-weight:700;white-space:nowrap">'+_dkEsc(_dkThuNgay(normalizeDate(r.date)))+'</td><td style="padding:5px">'+bp+'</td><td style="padding:5px">'+_dkEsc(emp?emp.name:id)+' <span style="color:#888;font-size:10px">('+_dkEsc(id)+')</span></td><td style="padding:5px;color:'+(st?'#1565c0':(_dkLaLam(r)?'#2e7d32':'#c62828'))+';font-weight:600">'+(st?_dkEsc(_dkGioTxt(st,normalizeTime(r.end||''))):(_dkLaLam(r)?'Đi làm 上班':'OFF'))+(!st&&_dkGhiChu(r)?' <span style="font-weight:400;color:#666">('+_dkEsc(_dkGhiChu(r))+')</span>':'')+'</td><td style="padding:5px;color:#888;font-size:10px">'+(lay&&!isNaN(lay.getTime())?_dkEsc(lay.toLocaleString('vi-VN')):'')+'</td></tr>';
         });
         box.innerHTML=h+'</tbody></table>'+(regs.length>600?'<div style="color:#888;font-size:11px;padding:6px">Chỉ hiện 600 dòng mới nhất. 僅顯示最新 600 筆</div>':'');
     });
