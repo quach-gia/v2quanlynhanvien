@@ -13832,13 +13832,19 @@ function _dkDoCong(cb){
     var xong=false;function tra(v){if(xong)return;xong=true;cb(v);}
     try{
         if(!/^https?:$/.test(location.protocol)||typeof URL!=='function'){tra('');return;}
-        setTimeout(function(){tra('');},4000);
-        fetch(new URL('../nhanvien/',location.href).href,{cache:'no-store'}).then(function(r){return (r&&r.ok!==false&&r.text)?r.text():'';}).then(function(t){
-            t=String(t||'');
-            if(t.indexOf('name="qg-ban"')>=0)tra('moi');
-            else if(t.indexOf('id="registerContent"')>=0&&t.indexOf('loadRegisterWeek')>=0)tra('cu');
-            else tra('');
-        }).catch(function(){tra('');});
+        setTimeout(function(){tra('');},6000);
+        // chỗ đặt thật của cổng nhân viên là /nhanvienquachgia/ (gốc trang); ../nhanvien/ là chỗ đặt cũ cạnh trang quản lý
+        var noi=['/nhanvienquachgia/','../nhanvien/'],i=0;
+        (function thu(){
+            if(i>=noi.length){tra('');return;}
+            var u=new URL(noi[i++],location.href).href;
+            fetch(u,{cache:'no-store'}).then(function(r){return (r&&r.ok!==false&&r.text)?r.text():'';}).then(function(t){
+                t=String(t||'');
+                if(t.indexOf('name="qg-ban"')>=0)tra('moi');
+                else if(t.indexOf('id="registerContent"')>=0&&t.indexOf('loadRegisterWeek')>=0)tra('cu');
+                else thu();
+            }).catch(function(){thu();});
+        })();
     }catch(e){tra('');}
 }
 function _dkTat(){
