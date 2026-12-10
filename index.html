@@ -289,7 +289,6 @@ td.cell-selected{outline:3px solid #ff6f00 !important;outline-offset:-2px;box-sh
         <button class="tab-button active" onclick="switchTab('employees',this)"><i class="fas fa-users"></i> Nhân viên 員工</button>
         <button class="tab-button" onclick="switchTab('schedule',this)"><i class="fas fa-calendar"></i> Lịch làm 排班</button>
         <button class="tab-button" onclick="switchTab('registration',this)"><i class="fas fa-calendar-check"></i> Đăng ký ca 登記</button>
-        <button class="tab-button" onclick="switchTab('tasks',this)"><i class="fas fa-tasks"></i> Task 任務</button>
         <button class="tab-button" onclick="switchTab('attendance',this)"><i class="fas fa-clock"></i> Chấm công 考勤</button>
         <button class="tab-button" onclick="switchTab('payroll',this)"><i class="fas fa-money-bill"></i> Tính lương 薪資</button>
     </div>
@@ -640,7 +639,7 @@ td.cell-selected{outline:3px solid #ff6f00 !important;outline-offset:-2px;box-sh
         <div class="form-row"><div class="form-group"><label>Họ tên 姓名 *</label><input type="text" id="empName" required></div><div class="form-group"><label>Tên TQ 中文名</label><div class="name-input-row"><input type="text" id="empNameCN"><button type="button" class="translate-btn" onclick="translateName()"><i class="fas fa-language"></i> Dịch</button></div></div></div>
         <div class="form-row"><div class="form-group"><label>Ngày vào 入職日 (DD/MM/YYYY)</label><input type="text" id="empStartDate" placeholder="01/01/2025" oninput="_kyProbHint()"></div><div class="form-group"><label>Ngày thôi 離職日</label><input type="text" id="empEndDate"></div></div>
         <div class="bank-section"><h4><i class="fas fa-university"></i> Ngân hàng 銀行</h4><div class="form-row triple"><div class="form-group"><label>NH</label><input type="text" id="empBankName"></div><div class="form-group"><label>STK</label><input type="text" id="empBankAccount"></div><div class="form-group"><label>Chủ TK</label><input type="text" id="empBankHolder"></div></div><div class="form-group"><label>QR</label><div class="qr-upload"><div class="qr-preview" id="qrPreview"><i class="fas fa-qrcode" style="font-size:30px;color:#ccc"></i></div><div><input type="file" id="qrFileInput" accept="image/*" onchange="previewQR(this)" style="font-size:12px"></div></div></div></div>
-        <div id="ftSalarySection"><div class="salary-section"><h4>Lương thử việc 試用期薪資</h4><div class="form-row triple"><div class="form-group"><label>CB</label><input type="text" id="empProbBase" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div><div class="form-group"><label>TN</label><input type="text" id="empProbResp" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div><div class="form-group"><label>CC</label><input type="text" id="empProbAtt" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div></div><div class="salary-total">Tổng: <span id="probTotal">0</span></div></div><div class="salary-section"><h4>Lương chính thức 正式薪資 <button type="button" id="kyFixBtn" class="btn btn-sm" onclick="_kyUnlockOfficial()" style="float:right;font-size:10px;padding:2px 10px;background:#ff9800;color:white;border:none;border-radius:4px;cursor:pointer;display:none"><i class="fas fa-edit"></i> Sửa lỗi nhập 更正</button></h4><div id="kyOffNote" style="display:none;font-size:11px;color:#1565c0;margin:0 0 6px;line-height:1.5"></div><div class="form-row triple"><div class="form-group"><label>CB</label><input type="text" id="empBaseSalary" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div><div class="form-group"><label>TN</label><input type="text" id="empResponsibility" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div><div class="form-group"><label>CC</label><input type="text" id="empAttendance" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div></div><div class="salary-total">Tổng: <span id="officialTotal">0</span></div></div><div class="form-group"><label>Thời gian thử việc 試用期</label><select id="empProbPeriod" onchange="_kyProbHint()"><option value="">Không thử việc 無試用</option><option value="1 tháng">1 tháng 一個月</option><option value="2 tháng">2 tháng 兩個月</option></select><div id="kyProbHint" style="font-size:11px;color:#e65100;margin-top:4px;line-height:1.5"></div></div></div>
+        <div id="ftSalarySection"><div class="salary-section"><h4>Lương thử việc 試用期薪資</h4><div class="form-row triple"><div class="form-group"><label>CB</label><input type="text" id="empProbBase" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div><div class="form-group"><label>TN</label><input type="text" id="empProbResp" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div><div class="form-group"><label>CC</label><input type="text" id="empProbAtt" value="0" oninput="formatMoneyInput(this);calcProbTotal()"></div></div><div class="salary-total">Tổng: <span id="probTotal">0</span></div></div><div class="salary-section"><h4>Lương chính thức 正式薪資 <button type="button" id="kyFixBtn" class="btn btn-sm" onclick="_kyUnlockOfficial()" style="float:right;font-size:10px;padding:2px 10px;background:#ff9800;color:white;border:none;border-radius:4px;cursor:pointer;display:none"><i class="fas fa-edit"></i> Sửa lỗi nhập 更正</button></h4><div id="kyOffNote" style="display:none;font-size:11px;color:#1565c0;margin:0 0 6px;line-height:1.5"></div><div class="form-row triple"><div class="form-group"><label>CB</label><input type="text" id="empBaseSalary" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div><div class="form-group"><label>TN</label><input type="text" id="empResponsibility" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div><div class="form-group"><label>CC</label><input type="text" id="empAttendance" value="0" oninput="formatMoneyInput(this);calcOfficialTotal()"></div></div><div class="salary-total">Tổng: <span id="officialTotal">0</span></div></div><div class="form-group"><label>Thời gian thử việc 試用期</label><select id="empProbPeriod" onchange="_kyProbHint()"><option value="">Không thử việc 無試用</option><option value="1 tháng">1 tháng 一個月</option><option value="2 tháng">2 tháng 兩個月</option></select><label style="margin-top:8px">Ngày bắt đầu lương chính thức 正式薪資起算日</label><input type="text" id="empOfficialFrom" placeholder="DD/MM/YYYY — để trống = tự tính" oninput="_kyProbHint()"><div id="kyProbHint" style="font-size:11px;color:#e65100;margin-top:4px;line-height:1.5"></div></div></div>
         <div id="wageTypeSection" style="display:none"><div class="wage-type-section"><h4><i class="fas fa-coins"></i> Cơ chế tính lương 計薪方式 <button type="button" id="btnEditWage" class="btn btn-sm" onclick="toggleWageEdit()" style="float:right;font-size:10px;padding:2px 10px;background:#ff9800;color:white;border:none;border-radius:4px;cursor:pointer;display:none"><i class="fas fa-edit"></i> Chỉnh sửa 編輯</button><button type="button" id="btnSaveWage" class="btn btn-sm" onclick="saveWageSettings()" style="float:right;font-size:10px;padding:2px 10px;background:#4caf50;color:white;border:none;border-radius:4px;cursor:pointer;display:none"><i class="fas fa-save"></i> Lưu 儲存</button></h4>
             <div class="wage-type-selector">
                 <button type="button" class="wage-type-btn" onclick="setWageType('hourly')"><i class="fas fa-clock"></i> Theo giờ</button>
@@ -2614,6 +2613,7 @@ if(editingEmpId){
     emp.responsibility=_parseMoney('empResponsibility');
     emp.attendance=_parseMoney('empAttendance');
     emp.probPeriod=document.getElementById('empProbPeriod').value;
+    emp.officialFrom=_kyOfficialInput();
     emp.hourlyRate=_parseMoney('empHourlyRate');
     emp.bankName=document.getElementById('empBankName').value;
     emp.bankAccount=document.getElementById('empBankAccount').value;
@@ -2629,7 +2629,7 @@ if(editingEmpId){
     _kyAfterEdit(emp,_kyOld,autoChanges);
 }else{
     var type=document.getElementById('empType').value;
-    var emp={id:document.getElementById('empId').value,name:document.getElementById('empName').value,nameCN:document.getElementById('empNameCN').value,dept:document.getElementById('empDept').value,position:document.getElementById('empPosition').value,type:type,startDate:document.getElementById('empStartDate').value,endDate:document.getElementById('empEndDate').value,probBaseSalary:_parseMoney('empProbBase'),probResponsibility:_parseMoney('empProbResp'),probAttendance:_parseMoney('empProbAtt'),baseSalary:_parseMoney('empBaseSalary'),responsibility:_parseMoney('empResponsibility'),attendance:_parseMoney('empAttendance'),probPeriod:document.getElementById('empProbPeriod').value,hourlyRate:_parseMoney('empHourlyRate'),bankName:document.getElementById('empBankName').value,bankAccount:document.getElementById('empBankAccount').value,bankHolder:document.getElementById('empBankHolder').value,qrImage:qrImg?qrImg.src:'',wageType:wt,salaryHistory:[],changelog:[]};
+    var emp={id:document.getElementById('empId').value,name:document.getElementById('empName').value,nameCN:document.getElementById('empNameCN').value,dept:document.getElementById('empDept').value,position:document.getElementById('empPosition').value,type:type,startDate:document.getElementById('empStartDate').value,endDate:document.getElementById('empEndDate').value,probBaseSalary:_parseMoney('empProbBase'),probResponsibility:_parseMoney('empProbResp'),probAttendance:_parseMoney('empProbAtt'),baseSalary:_parseMoney('empBaseSalary'),responsibility:_parseMoney('empResponsibility'),attendance:_parseMoney('empAttendance'),probPeriod:document.getElementById('empProbPeriod').value,officialFrom:_kyOfficialInput(),hourlyRate:_parseMoney('empHourlyRate'),bankName:document.getElementById('empBankName').value,bankAccount:document.getElementById('empBankAccount').value,bankHolder:document.getElementById('empBankHolder').value,qrImage:qrImg?qrImg.src:'',wageType:wt,salaryHistory:[],changelog:[]};
     if(wt==='monthly_hours'){var _sv=document.getElementById('empStandardHours').value,_bv=document.getElementById('empBreakHours').value,_dv=document.getElementById('empDaysOff').value;var sH=_sv===''?10:parseFloat(_sv),bH=_bv===''?0:parseFloat(_bv),dOff=_dv===''?1:parseInt(_dv);if(isNaN(sH))sH=10;if(isNaN(bH))bH=0;if(isNaN(dOff))dOff=1;emp.workSettings={standardHours:sH,breakHours:bH,effectiveHours:sH-bH,daysOff:dOff,stdWorkDays:(7-dOff)*4+2};}
     else if(wt==='monthly_fixed'){emp.fixedSalary=_parseMoney('empFixedSalary');emp.fixedDaysOff=parseInt(document.getElementById('empFixedDaysOff').value);if(isNaN(emp.fixedDaysOff))emp.fixedDaysOff=1;}
     if(employees.some(function(e){return e.id===emp.id;})){alert('Trùng mã!');return;}
@@ -6728,6 +6728,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
     }else{sb=(emp.hourlyRate||25000)*pd.nc;}
     var otRate=isFT?ts/stdDays/effH*1.3:0;
     var otPay=pd.ot*otRate;
+    if(pd.l3&&pd.l3.on){sb=(_es.baseSalary/stdDays)*ncDays;otPay=pd.ot*(_es.baseSalary/stdDays/effH*L3_RULE.otMul);}
     var lePay=0;
     var leDaysDetail=0;
     pd.holDetails.forEach(function(hd){
@@ -6747,7 +6748,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
     var totalOther=0;otherItems.forEach(function(o){totalOther+=o.amount||0;});
     if(bonusItems.length===0&&(ovr.bonus||0)>0){totalBonus=ovr.bonus;bonusItems=[{note:'',amount:ovr.bonus}];}
     if(deductItems.length===0&&(ovr.deduct||0)>0){totalDeduct=ovr.deduct;deductItems=[{note:'',amount:ovr.deduct}];}
-    var totalPay=sb+otPay+lePay+(isFT?0:attendBonus)+totalBonus+totalOther;
+    var totalPay=sb+otPay+lePay+(isFT?0:attendBonus)+totalBonus+totalOther+_l3Add(pd,ovr);
     var netPay=totalPay-totalDeduct;
     var fc=function(n){return formatCurrency(Math.round(n));};
     // ========== BUILD ATTENDANCE TAB ==========
@@ -6916,6 +6917,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
         }else{_cSb=_cPtRate*_crossPd.nc;}
         var _cOtRate=isFT?((_cRate||_es.baseSalary)+(_cRate?0:_es.responsibility)+(_cRate?0:_es.attendance)+(_crossOvr.otherAllowance||0))/stdDays/effH*1.3:0;
         var _cOtPay=_crossPd.ot*_cOtRate;
+        if(_crossPd.l3&&_crossPd.l3.on){_cSb=((_cRate||_es.baseSalary)/stdDays)*(_crossPd.nc/effH);_cOtPay=_crossPd.ot*((_cRate||_es.baseSalary)/stdDays/effH*L3_RULE.otMul);}
         var _cLePay=0;
         _crossPd.holDetails.forEach(function(hd){
             if(isFT){var _cTs2=(_cRate||_es.baseSalary)+(_cRate?0:_es.responsibility)+(_cRate?0:_es.attendance)+(_crossOvr.otherAllowance||0);var _cDf=hd.hrs/effH;if(_cDf>1)_cDf=1;_cLePay+=(_cRate||_es.baseSalary)/stdDays*2;}
@@ -6925,7 +6927,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
         var _cTotalBonus=0;_cBonusItems.forEach(function(b){_cTotalBonus+=b.amount||0;});
         var _cTotalDeduct=0;_cDeductItems.forEach(function(d){_cTotalDeduct+=d.amount||0;});
         var _cTotalOther=0;_cOtherItems.forEach(function(o){_cTotalOther+=o.amount||0;});
-        var _cTotalPay=_cSb+_cOtPay+_cLePay+_cTotalBonus+_cTotalOther;
+        var _cTotalPay=_cSb+_cOtPay+_cLePay+_cTotalBonus+_cTotalOther+_l3Add(_crossPd,_crossOvr);
         _cNetPay=_cTotalPay-_cTotalDeduct;
         crossSalH+='<div style="margin-top:16px;border:2px solid #e65100;border-radius:8px;overflow:hidden">';
         crossSalH+='<div style="background:linear-gradient(135deg,#e65100,#f57c00);color:white;padding:8px 14px;font-size:13px;font-weight:700"><i class="fas fa-exchange-alt"></i> Hỗ trợ '+_crossTarget+' 支援'+_crossCN+'</div>';
@@ -7005,6 +7007,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
         sRow('Ngày công thực tế <span style="font-size:9px;color:#888">實際工作天</span>','<span style="font-size:14px;font-weight:700;color:#2e7d32">'+ncDays.toFixed(2)+'</span> / '+stdDays,{bg:'#f1f8e9'});
         sRow('Tiền công tháng <span style="font-size:9px;color:#888">月工資</span>',fc(sb),{bold:true});
         sRow('Tăng ca <span style="font-size:9px;color:#888">加班</span>',pd.ot>0?(pd.ot.toFixed(1)+' giờ = <b>'+fc(otPay)+'</b>'):('<span style="color:#ccc">0 giờ</span>'),{color:pd.ot>0?'#e65100':'#999'});
+        salH+=_l3SheetRows(pd,ovr);
     }else{
         sRow('Giờ công <span style="font-size:9px;color:#888">上班實數</span>','<span style="font-size:14px;font-weight:700;color:#2e7d32">'+pd.nc.toFixed(1)+'</span> giờ',{bg:'#f1f8e9'});
         sRow('Tiền công <span style="font-size:9px;color:#888">工資</span>',fc(sb),{bold:true});
@@ -7064,6 +7067,7 @@ function _kyPaysheetPart(empId,mi,kyFrom){
     salH+='<table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e0e0e0">';
     salH+='<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Tiền công <span style="font-size:9px;color:#888">工資</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;width:40%">'+fc(sb)+'</td></tr>';
     if(isFT)salH+='<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Tăng ca <span style="font-size:9px;color:#888">加班費</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;color:#e65100;width:40%">'+fc(otPay)+'</td></tr>';
+    salH+=_l3SheetSum(pd,ovr);
     salH+='<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Tiền lễ <span style="font-size:9px;color:#888">節日費</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;color:#e65100;width:40%">'+fc(lePay)+'</td></tr>';
     salH+='<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Thưởng <span style="font-size:9px;color:#888">獎金</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;color:#2e7d32;width:40%">'+fc(totalBonus)+'</td></tr>';
     salH+='<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Phạt/Trừ <span style="font-size:9px;color:#888">扣款</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;color:#c62828;width:40%">- '+fc(totalDeduct)+'</td></tr>';
@@ -7847,6 +7851,7 @@ function buildPayrollFT(title,emps,mi,y,m){
         else{sb=(ts/stdDays)*ncDays;}
         var otRate=ts/stdDays/effH*1.3;
         var otPay=pd.ot*otRate;
+        if(pd.l3&&pd.l3.on){sb=(baseSal/stdDays)*ncDays;otPay=pd.ot*(baseSal/stdDays/effH*L3_RULE.otMul);}
         var lePay=0;var leDays=0;
         pd.holDetails.forEach(function(hd){
             if(wt==='monthly_fixed'){var dIm=new Date(y,m,0).getDate();var dOff2=emp.fixedDaysOff!=null?emp.fixedDaysOff:1;leDays+=1;lePay+=_es.baseSalary/30*2;}
@@ -7854,7 +7859,7 @@ function buildPayrollFT(title,emps,mi,y,m){
         });
         var bonus=ovr.bonus||0;
         var otherTotal=0;(ovr.otherItems||[]).forEach(function(o){otherTotal+=o.amount||0;});
-        var totalPay=sb+otPay+lePay+bonus+otherTotal;
+        var totalPay=sb+otPay+lePay+bonus+otherTotal+_l3Add(pd,ovr);
         var deduct=ovr.deduct||0;
         var netPay=totalPay-deduct;
         var note=ovr.note||'';
@@ -7868,8 +7873,8 @@ function buildPayrollFT(title,emps,mi,y,m){
         h+='<td style="padding:4px;border:1px solid #eee;font-size:10px">'+emp.position+'</td>';
         h+='<td style="padding:4px;border:1px solid #eee;font-size:10px">'+emp.startDate+'</td>';
         h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px'+(isCrossDeptRow?';cursor:pointer;text-decoration:underline dashed':'')+'"'+(isCrossDeptRow?' onclick="event.stopPropagation();setCrossDeptRate(\''+emp.id+'\',\''+mi+'\',\''+emp._crossDept+'\')" title="Click để chỉnh mức lương hỗ trợ"':'')+'">'+(isInProbation(emp,mi)?'<span style="color:#e65100;font-weight:700">':'')+formatCurrency(baseSal)+(isInProbation(emp,mi)?'</span><br><span style="font-size:7px;color:#e65100">(TV 試用)</span>':'')+'</td>';
-        h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px">'+formatCurrency(respSal)+'</td>';
-        h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px">'+formatCurrency(attSal)+'</td>';
+        h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px">'+_l3Cell(pd,'tn',respSal)+'</td>';
+        h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px">'+_l3Cell(pd,'cc',attSal)+'</td>';
         h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-size:10px">'+formatCurrency(ovr.otherAllowance||0)+'</td>';
         h+='<td style="padding:4px;border:1px solid #eee;text-align:right;font-weight:600;font-size:10px;background:'+(isInProbation(emp,mi)?'#fff3e0':'#e3f2fd')+'">'+formatCurrency(ts)+'</td>';
         h+='<td style="padding:4px;border:1px solid #eee;text-align:center;font-weight:700;font-size:11px;background:'+(isCrossDeptRow?'#fff3e0':'#e8f5e9')+'">'+ncDays.toFixed(2)+'</td>';
@@ -8232,6 +8237,7 @@ function openPayrollDetail(empId,mi,crossDeptTarget,kyFrom){
     }else{var ptRate=(typeof crossRate!=='undefined'&&crossRate)||(emp.hourlyRate||25000);sb=ptRate*pd.nc;}
     var otRate=isFT?ts/stdDays/effH*1.3:0;
     var otPay=pd.ot*otRate;
+    if(pd.l3&&pd.l3.on){sb=(baseSalForCalc/stdDays)*ncDays;otPay=pd.ot*(baseSalForCalc/stdDays/effH*L3_RULE.otMul);}
     var lePay=0;
     var leDaysDetail=0;
     pd.holDetails.forEach(function(hd){
@@ -8251,8 +8257,8 @@ function openPayrollDetail(empId,mi,crossDeptTarget,kyFrom){
     var totalOther=0;otherItems.forEach(function(o){totalOther+=o.amount||0;});
     if(bonusItems.length===0&&(ovr.bonus||0)>0){totalBonus=ovr.bonus;bonusItems=[{note:'',amount:ovr.bonus}];}
     if(deductItems.length===0&&(ovr.deduct||0)>0){totalDeduct=ovr.deduct;deductItems=[{note:'',amount:ovr.deduct}];}
-    var totalPay=sb+otPay+lePay+(isFT?0:attendBonus)+totalBonus+totalOther+((pd.ta&&pd.ta.auto)||0)+(Math.round(_taNum(ovr.taAdd,0))||0);
-    var netPay=totalPay-totalDeduct;
+    var totalPay=sb+otPay+lePay+(isFT?0:attendBonus)+totalBonus+totalOther+_l3Add(pd,ovr)+((pd.ta&&pd.ta.auto)||0)+(Math.round(_taNum(ovr.taAdd,0))||0);
+    var netPay=totalPay-totalDeduct-_l3LatePen(pd);
     var fc=function(n){return formatCurrency(Math.round(n));};
     var h='<div style="padding:0">';
     h+='<div style="display:flex;gap:16px;margin-bottom:8px;font-size:11px;color:#666">';
@@ -8331,6 +8337,7 @@ function openPayrollDetail(empId,mi,crossDeptTarget,kyFrom){
 
     }
     h+='</table>';
+    h+=_l3PopupHtml(pd,ovr);
     // THƯỞNG
     h+='<div style="background:linear-gradient(135deg,#f57f17,#ff8f00);color:white;padding:8px 14px;font-size:12px;font-weight:700;margin-top:12px;display:flex;justify-content:space-between;align-items:center">';
     h+='<span><i class="fas fa-gift"></i> THƯỞNG</span>';
@@ -8401,7 +8408,7 @@ function openPayrollDetail(empId,mi,crossDeptTarget,kyFrom){
     document.getElementById('payrollDetailContent').innerHTML=h;
     document.getElementById('payrollDetailTitle').textContent=emp.name+' '+emp.nameCN+(crossDeptTarget?' (Hỗ trợ '+crossDeptTarget+')':'')+((emp._ky&&emp._ky.n>1)?' · '+emp._ky.label:'')+' — '+parseInt(mi.split('-')[1])+'/'+parseInt(mi.split('-')[0]);
     document.getElementById('payrollDetailModal').classList.add('active');
-    window._prCtx={empId:empId,mi:mi,crossDept:crossDeptTarget||null,kyFrom:(emp._ky&&!emp._ky.main)?emp._ky.from:0,basePay:sb+otPay+lePay+(isFT?0:attendBonus)+((pd.ta&&pd.ta.auto)||0)};
+    window._prCtx={l3:_l3Ctx(pd,ovr),empId:empId,mi:mi,crossDept:crossDeptTarget||null,kyFrom:(emp._ky&&!emp._ky.main)?emp._ky.from:0,basePay:sb+otPay+lePay+(isFT?0:attendBonus)+_l3Add(pd,ovr)+((pd.ta&&pd.ta.auto)||0)};
 }
 function bdRowHtml(type,item,idx){
     var ph=type==='bonus'?'Nội dung thưởng':(type==='deduct'?'Nội dung phạt/trừ':'Nội dung (VD: ứng lương, trả bù...)');
@@ -8496,7 +8503,8 @@ function recalcGrandTotal(){
         otherTotal+=raw;
     });
     var grandTotal=ctx.basePay+bonusTotal+otherTotal+_taInputVal();
-    var netPay=grandTotal-deductTotal;
+    var _l3v=_l3Live(ctx);grandTotal+=_l3v.add;
+    var netPay=grandTotal-deductTotal-_l3v.late;
     var gtEl=document.getElementById('prGrandTotal');
     var gdEl=document.getElementById('prGrandDeduct');
     var npEl=document.getElementById('prNetPay');
@@ -8533,6 +8541,7 @@ function savePayrollDetail2(){
     ovr.note=document.getElementById('prNote').value;
     _taSaveInput(ovr);
     payrollOverrides[pk]=ovr;
+    _l3SaveInput(ctx);
     saveData();closeModal('payrollDetailModal');loadPayroll();showSuccess('Đã lưu! 已儲存');
 }
 function checkWE(my,eid){var parts=my.split('-'),d=new Date(parts[0],parts[1],0).getDate(),we=[];for(var i=1;i<=d;i++){var dw=new Date(parts[0],parts[1]-1,i).getDay();if(dw===0||dw===6)we.push(i);}return we.every(function(day){var k=my+'-'+String(day).padStart(2,'0')+'-'+eid;var v=attendanceData[k];return v&&!['X','KP','ĐX','DX','P'].includes((v||'').toUpperCase());});}
@@ -10404,18 +10413,18 @@ function exportPayrollExcel(){_ensureXLSX(function(){
             if(wt==='monthly_fixed'){var dOff=emp.fixedDaysOff!=null?emp.fixedDaysOff:1;var rd=getWorkDaysInMonth(y,m,dOff);var _ncD=(pd.ncDaysCount||0)+pd.holDetails.length;sb=_ncD>=rd?(emp.fixedSalary||ts):(emp.fixedSalary||ts)*(_ncD/rd);}
             else if(wt==='hourly'){sb=(emp.hourlyRate||0)*pd.nc;}
             else{sb=(ts/stdDays)*ncDays;}
-            var otRate=ts/stdDays/effH*1.3;var otPay=pd.ot*otRate;
+            var otRate=ts/stdDays/effH*1.3;var otPay=pd.ot*otRate;if(pd.l3&&pd.l3.on){sb=(baseSal/stdDays)*ncDays;otPay=pd.ot*(baseSal/stdDays/effH*L3_RULE.otMul);}
             var lePay=0;var leDays=0;
             pd.holDetails.forEach(function(hd){
                 if(wt==='monthly_fixed'){leDays+=1;lePay+=_es.baseSalary/30*2;}
                 else{var dayFrac=hd.hrs/effH;if(dayFrac>1)dayFrac=1;leDays+=dayFrac;lePay+=_es.baseSalary/stdDays*2;}
             });
             var bonus=ovr.bonus||0;var otherTotal=0;(ovr.otherItems||[]).forEach(function(o){otherTotal+=o.amount||0;});
-            var totalPay=sb+otPay+lePay+bonus+otherTotal;var deduct=ovr.deduct||0;var netPay=totalPay-deduct;
+            var totalPay=sb+otPay+lePay+bonus+otherTotal+_l3Add(pd,ovr);var deduct=ovr.deduct||0;var netPay=totalPay-deduct;
             grandTotal+=netPay;
             var wtLabel=wt==='monthly_fixed'?'Cố định':wt==='hourly'?'Giờ':'Tháng';
             rows.push([idx+1,emp.id,emp.name+(isCross?' (HT '+emp._crossDept+')':'')+((emp._ky&&emp._ky.n>1)?' ['+emp._ky.label+']':''),emp.nameCN||'',emp.position,emp.startDate||'',
-                wtLabel,baseSal,respSal,attSal,ovr.otherAllowance||0,ts,
+                wtLabel,baseSal,_l3V(pd,'tn',respSal),_l3V(pd,'cc',attSal),ovr.otherAllowance||0,ts,
                 parseFloat(ncDays.toFixed(2)),Math.round(sb),pd.ot>0?parseFloat(pd.ot.toFixed(1)):0,Math.round(otPay),
                 leDays>0?parseFloat(leDays.toFixed(2)):0,Math.round(lePay),(pd.ta?pd.ta.total:0),bonus,Math.round(totalPay),deduct,Math.round(netPay),ovr.note||'']);
         });
@@ -10837,12 +10846,13 @@ function _l2RowNet(emp,mi,crossDept){
         else if(wt==='hourly'){sb=(emp.hourlyRate||0)*pd.nc;}
         else{sb=(ts/stdDays)*ncDays;}
         var otPay=pd.ot*(ts/stdDays/effH*1.3);
+        if(pd.l3&&pd.l3.on){sb=(baseSal/stdDays)*ncDays;otPay=pd.ot*(baseSal/stdDays/effH*L3_RULE.otMul);}   // cách tính từ 12/2026 (ban2_luong3_module.js)
         var lePay=0;
         pd.holDetails.forEach(function(hd){
             if(wt==='monthly_fixed'){lePay+=_es.baseSalary/30*2;}
             else{lePay+=_es.baseSalary/stdDays*2;}
         });
-        totalPay=sb+otPay+lePay+bonus+otherTotal;
+        totalPay=sb+otPay+lePay+bonus+otherTotal+(typeof _l3Add==='function'?_l3Add(pd,ovr):0);
     }else{
         var rate=crossRate||emp.hourlyRate||25000;
         var workPay=pd.nc*rate;
@@ -11240,10 +11250,15 @@ function _kyProbMonths(emp){
 }
 // Thời gian thử việc {from, to}: to = ngày đầu tiên tính lương chính thức. null nếu không có / chưa nhập lương thử việc
 // (đúng 3 điều kiện của isInProbation cũ: có số tháng, có ngày vào đọc được, đã nhập lương thử việc).
+// Ngày bắt đầu lương chính thức chủ TỰ ĐẶT (10/12/2026): emp.officialFrom 'DD/MM/YYYY' — cho lên chính thức sớm / muộn hơn
+// ngày vào + số tháng. Trống = tự tính. Đặt <= ngày vào = chính thức ngay từ đầu (không có thời gian thử việc).
+function _kyOfficialISO(emp){return _kyISO(emp&&emp.officialFrom);}
 function _kyProb(emp){
-    var n=_kyProbMonths(emp),s=_kyISO(emp.startDate);
-    if(!n||!s)return null;
+    var n=_kyProbMonths(emp),s=_kyISO(emp.startDate),o=_kyOfficialISO(emp);
+    if(!s)return null;
     if(!(emp.probBaseSalary>0))return null;
+    if(o){if(o<=s)return null;return {from:s,to:o,months:n,manual:true,baseSalary:emp.probBaseSalary,responsibility:emp.probResponsibility||0,attendance:emp.probAttendance||0};}
+    if(!n)return null;
     return {from:s,to:_kyAddMonths(s,n),months:n,baseSalary:emp.probBaseSalary,responsibility:emp.probResponsibility||0,attendance:emp.probAttendance||0};
 }
 var _KY_WT={'Theo giờ':'hourly','Tháng(giờ)':'monthly_hours','Tháng(CĐ)':'monthly_fixed'};
@@ -11463,7 +11478,7 @@ var _kyCtx=null;        // {from,to}: các ngày trong tháng mà dòng lương 
 var _kyTCache={};       // dòng thời gian + các đoạn theo tháng, theo mã NV. Tự làm mới khi hồ sơ / lịch sử đổi (so chữ ký);
                         // xoá hẳn mỗi lần lưu / tải dữ liệu (xem phần bọc saveData / loadData ở cuối tệp).
 function _kyTSig(real){
-    return [real.type,real.wageType,real.baseSalary,real.responsibility,real.attendance,real.hourlyRate,real.fixedSalary,real.fixedDaysOff,real.startDate,real.probPeriod,real.probBaseSalary,real.probResponsibility,real.probAttendance,_kyArr(real.changelog).join('\n'),JSON.stringify(_kyArr(real.salaryHistory)),KY_RULES.editDateMeans,KY_RULES.minHourly].join('|')
+    return [real.type,real.wageType,real.baseSalary,real.responsibility,real.attendance,real.hourlyRate,real.fixedSalary,real.fixedDaysOff,real.startDate,real.probPeriod,real.officialFrom||'',real.probBaseSalary,real.probResponsibility,real.probAttendance,_kyArr(real.changelog).join('\n'),JSON.stringify(_kyArr(real.salaryHistory)),KY_RULES.editDateMeans,KY_RULES.minHourly].join('|')
         +(typeof _xbHomeDept==='function'?'|'+real.dept+'|'+JSON.stringify(real.deptHistory||null)+'|'+JSON.stringify(real.workSettings||null):'');
 }
 function _kyEntry(emp){
@@ -11774,14 +11789,18 @@ function _kyProbHint(){
     var el=document.getElementById('kyProbHint');if(!el)return;
     var sd=document.getElementById('empStartDate'),pp=document.getElementById('empProbPeriod'),pb=document.getElementById('empProbBase');
     var s=_kyISO(sd?sd.value:''),n=_kyProbMonths({probPeriod:pp?pp.value:''});
-    if(!n){el.textContent='';return;}
+    var ofEl=document.getElementById('empOfficialFrom'),ofTxt=ofEl?String(ofEl.value||'').trim():'',o=_kyISO(ofTxt);
+    if(ofEl){ofEl.style.borderColor=(ofTxt&&!o)?'#c62828':'';ofEl.placeholder=(n&&s)?('Để trống = tự tính: '+_kyDMY(_kyAddMonths(s,n))):'DD/MM/YYYY — để trống = tự tính';}
+    if(ofTxt&&!o){el.textContent='Ngày bắt đầu lương chính thức chưa đúng dạng DD/MM/YYYY (VD 01/12/2026). 日期格式不正確';return;}
+    if(!n&&!o){el.textContent='';return;}
     if(!s){el.textContent='Nhập Ngày vào (DD/MM/YYYY) để tính ngày hết thử việc. 請先填入職日';return;}
-    var to=_kyAddMonths(s,n),end=_kyPrevDay(to);
-    var t='Thử việc đến hết '+_kyDMY(end)+' · lương chính thức từ '+_kyDMY(to)+' 試用至'+_kyDMY(end)+'，'+_kyDMY(to)+'起正式薪資';
+    if(o&&o<=s){el.textContent='Ngày bắt đầu lương chính thức '+_kyDMY(o)+' không sau ngày vào → tính lương chính thức ngay từ ngày vào (không thử việc). 自入職日起即為正式薪資';return;}
+    var to=o||_kyAddMonths(s,n),end=_kyPrevDay(to);
+    var t='Thử việc đến hết '+_kyDMY(end)+' · lương chính thức từ '+_kyDMY(to)+(o?' (chị tự đặt'+(n?'; theo '+n+' tháng thử việc sẽ là '+_kyDMY(_kyAddMonths(s,n)):'')+')':'')+' 試用至'+_kyDMY(end)+'，'+_kyDMY(to)+'起正式薪資';
     if(pb&&!(_kyMoney(pb.value)>0))t+=' — CHƯA nhập lương thử việc nên vẫn đang tính lương chính thức. 尚未填試用薪資';
     if(typeof editingEmpId!=='undefined'&&editingEmpId){   // đang sửa nhân viên cũ: báo trước nếu mốc chính thức sẽ đổi
         var emp=employees.find(function(e){return e.id===editingEmpId;});
-        if(emp){var n0=_kyProbMonths(emp),s0=_kyISO(emp.startDate),to0=(n0&&s0)?_kyAddMonths(s0,n0):'';
+        if(emp){var n0=_kyProbMonths(emp),s0=_kyISO(emp.startDate),o0=_kyOfficialISO(emp),to0=o0?(s0&&o0>s0?o0:''):((n0&&s0)?_kyAddMonths(s0,n0):'');
             if(to0&&to0!==to)t+=' — LƯU Ý: mốc lương chính thức sẽ đổi từ '+_kyDMY(to0)+' sang '+_kyDMY(to)+'; bảng lương các tháng liên quan sẽ tính lại. 正式薪資起算日將變更';}
     }
     el.textContent=t;
@@ -11878,7 +11897,7 @@ function _kyRefreshHistory(emp){
 // Ảnh chụp các mục liên quan lương trước khi form ghi vào hồ sơ
 function _kySnap(emp){
     var p=_kyProfile(emp);
-    p.probBaseSalary=emp.probBaseSalary||0;p.probResponsibility=emp.probResponsibility||0;p.probAttendance=emp.probAttendance||0;p.probPeriod=emp.probPeriod||'';p.startDate=emp.startDate||'';
+    p.probBaseSalary=emp.probBaseSalary||0;p.probResponsibility=emp.probResponsibility||0;p.probAttendance=emp.probAttendance||0;p.probPeriod=emp.probPeriod||'';p.officialFrom=emp.officialFrom||'';p.startDate=emp.startDate||'';
     return p;
 }
 // Các MỨC LƯƠNG vừa bị đổi thẳng trong form (không qua tab Thay đổi): [{k,t,back}]
@@ -11918,6 +11937,7 @@ function _kyAfterEdit(emp,old,autoChanges){
     var pr=[];
     if(old.probPeriod!==(emp.probPeriod||''))pr.push('thời gian '+(old.probPeriod||'không')+' ⇒ '+(emp.probPeriod||'không'));
     if(old.startDate!==(emp.startDate||''))pr.push('ngày vào '+(old.startDate||'?')+' ⇒ '+(emp.startDate||'?'));
+    if((old.officialFrom||'')!==(emp.officialFrom||''))pr.push('ngày bắt đầu lương chính thức '+(old.officialFrom||'tự tính')+' ⇒ '+(emp.officialFrom||'tự tính'));
     if(old.probBaseSalary!==(emp.probBaseSalary||0)||old.probResponsibility!==(emp.probResponsibility||0)||old.probAttendance!==(emp.probAttendance||0))
         pr.push('lương thử việc '+_kyFmt(old.probBaseSalary)+' + '+_kyFmt(old.probResponsibility)+' + '+_kyFmt(old.probAttendance)+' ⇒ '+_kyFmt(emp.probBaseSalary)+' + '+_kyFmt(emp.probResponsibility)+' + '+_kyFmt(emp.probAttendance));
     if(pr.length){var P=_kyProb(emp);lines.push('Thử việc: '+pr.join('; ')+(P?' (chính thức từ '+_kyDMY(P.to)+')':''));}
@@ -11935,6 +11955,8 @@ function _kyOffState(){
     }
     if(btn)btn.style.display=lock?'inline-block':'none';
 }
+// Ô "Ngày bắt đầu lương chính thức" -> 'DD/MM/YYYY' ('' = tự tính theo số tháng thử việc)
+function _kyOfficialInput(){var el=document.getElementById('empOfficialFrom'),iso=_kyISO(el?el.value:'');return iso?_kyDMY(iso):'';}
 function _kyUnlockOfficial(){
     if(typeof editingEmpId==='undefined'||!editingEmpId)return;
     if(!confirm('Chỉ dùng khi lần trước NHẬP SAI lương chính thức.\nSố mới sẽ thay cho số cũ, bảng lương các tháng trước đang tính theo mức này cũng đổi theo.\n\nNếu là TĂNG LƯƠNG: bấm Hủy, rồi vào tab «Thay đổi» › «Tăng lương» để nhập mức mới kèm ngày hiệu lực.\n\n僅用於更正輸入錯誤；調薪請到「變更」頁'))return;
@@ -11975,9 +11997,14 @@ function _kyAfterWage(emp,old,nLog,nHist){
         if(emp&&sel&&sel.tagName==='SELECT'&&emp.probPeriod&&!Array.prototype.some.call(sel.options,function(o){return o.value===emp.probPeriod;})){
             var o=document.createElement('option');o.value=emp.probPeriod;o.textContent=emp.probPeriod+' (giá trị cũ 舊值)';o.className='ky-tmp';sel.appendChild(o);}
         var r=e0.apply(this,arguments);
+        var of=document.getElementById('empOfficialFrom');if(of)of.value=(emp&&emp.officialFrom)||'';
         if(emp){_kyOffState();_kyProbHint();_kyRenderLevels(emp);}
         return r;
     };
+    if(typeof saveEmployee==='function'){var sE0=saveEmployee;saveEmployee=function(ev){
+        var of=document.getElementById('empOfficialFrom'),t=of?String(of.value||'').trim():'';
+        if(t&&!_kyISO(t)){if(ev&&ev.preventDefault)ev.preventDefault();alert('Ngày bắt đầu lương chính thức chưa đúng dạng DD/MM/YYYY (VD 01/12/2026). Sửa lại hoặc để trống để hệ thống tự tính.\n正式薪資起算日格式不正確');try{of.focus();}catch(e){}return false;}
+        return sE0.apply(this,arguments);};}
     openEmployeeModal=function(){_kyFixMode=false;clean();var r=o0.apply(this,arguments);_kyOffState();_kyProbHint();_kyRenderLevels(null);return r;};
     lockInfoFields=function(){var r=l0.apply(this,arguments);_kyOffState();return r;};
     unlockInfoFields=function(){var r=u0.apply(this,arguments);_kyOffState();return r;};
@@ -14788,6 +14815,433 @@ function _taInjectBtn(){
     pm.parentNode.appendChild(b);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_taInjectBtn);else _taInjectBtn();
+// =====================================================================
+// CÁCH TÍNH LƯƠNG MỚI TỪ THÁNG 12/2026 (chị chốt 10/12/2026, bổ sung lần 2 cùng ngày) — chèn SAU ban2_tienan_module.js,
+// đi cùng va_luong3.js (BẮT BUỘC bật kèm ky_luong). Tháng 11/2026 trở về trước: giữ nguyên cách cũ (không đụng gì).
+//
+// 1) Nhân viên CHÍNH THỨC (Fulltime) lương tháng theo ngày công (monthly_hours), kể cả đang thử việc (dùng mức thử việc):
+//    - Tiền công ngày thường = Lương CB × số ngày công ÷ 26           (cũ: (CB + TN + CC + PC khác) × ngày công ÷ 26)
+//    - Tăng ca = Lương CB ÷ 26 ÷ số giờ công chuẩn × 1,3 × giờ tăng ca (cũ: tính trên tổng thu nhập)
+//    - Lễ ×2 = Lương CB ÷ 26 × 2 mỗi ngày lễ (như cũ)
+//    - SAU ĐÓ CỘNG: PC trách nhiệm + PC chuyên cần (theo quy định nghỉ bên dưới) + PC khác (đủ, số chị nhập).
+//      Tháng không làm trọn (vào / thôi giữa tháng, đổi mức giữa tháng, đang lọc "Từ ngày → đến ngày"): TN và CC chia theo
+//      số ngày lịch của dòng lương ÷ số ngày của tháng.
+//      Dòng "Hỗ trợ" bộ phận khác: chỉ tiền công + tăng ca theo mức của dòng đó; TN / CC đã cộng ở dòng bộ phận chính.
+//    - Chuyên cần: mỗi tuần (thứ 2 → chủ nhật, cắt theo tháng) được nghỉ 1 ngày, ngày đó phải từ thứ 2 đến thứ 6 và không trùng lễ.
+//      "Nghỉ lố" = ngày nghỉ thứ 2 trở đi trong tuần + mọi ngày nghỉ rơi vào thứ 7 / chủ nhật / lễ.
+//      Lố 1 ngày: còn nửa chuyên cần; lố từ 2 ngày: không có chuyên cần.
+//    - Trách nhiệm: nghỉ 1 ngày rơi vào thứ 7 / chủ nhật / lễ: còn nửa; từ 2 ngày: không có (chị chốt "giống chuyên cần").
+//      Ngày nghỉ T7/CN/lễ bị tính Ở CẢ HAI (trách nhiệm + lố chuyên cần) — chị chốt "trừ cả hai".
+//      Chỉ xét các ngày từ ngày vào làm tới HẾT HÔM QUA (hôm nay chưa hết ngày). Ngày chủ ghi mã "L" (nghỉ lễ) ở Chấm công không coi là nghỉ.
+//      Chủ chỉnh tay được trong cửa sổ chi tiết lương: Tự tính / Đủ / Nửa / Không (riêng cho TN và CC).
+//    - Lương khoán tháng (monthly_fixed) và lương theo giờ (hourly): giữ nguyên.
+// 2) ĐI TRỄ (cả chính thức và part-time): ngày có số phút trễ TRÊN 5 phút (giờ quẹt vào so với giờ vào ca đầu tiên trong lịch;
+//    số phút chị sửa ở tab Chấm công thì theo số chị sửa).
+//    - Trễ TRÊN 30 phút: lần nào trừ lần đó 25.000đ (kể cả lần đầu trong tháng) — chị chốt 10/12 tối.
+//    - Trễ đến 30 phút: 3 lần đầu trong tháng không trừ, từ lần thứ 4 mỗi lần trừ 15.000đ.
+//    Trừ 1 lần cho mỗi người, ở dòng lương chính (bộ phận chính, đoạn cuối tháng).
+//    Chỉnh tay trong cửa sổ chi tiết lương: tích / bỏ tích từng ngày, gõ thêm ngày trễ, ô "Không trừ tháng này".
+//    Xem cả tháng: khung "Đi trễ tháng …" ở tab Tính lương (dưới khung "Cần xem lại").
+// Lưu: payrollOverrides['YYYY-MM-mãNV'].l3cc / .l3tn = 'full' | 'half' | 'none' (chuyên cần / trách nhiệm chỉnh tay),
+//      .l3noLate = 1 (không trừ đi trễ), .l3late = {ngày: 1 (tính) | 0 (không tính)} (chỉ các ngày chị đổi so với tự tính).
+// Cách gắn: BỌC getPayrollData / getPayrollDataForDept (bản cuối cùng, sau tiền ăn): thêm pd.l3 = chi tiết; tiền trừ đi trễ đưa vào
+//    phạt / trừ trên BẢN SAO pd.ovr (dữ liệu đã lưu không bị chép thêm). Các chỗ tính tiền công / tăng ca / tổng lương vá ở va_luong3.js.
+// Tiền tố hàm mới: _l3
+// =====================================================================
+var L3_RULE={from:'2026-12',otMul:1.3,lateFree:3,lateFine:15000,lateGrace:5,lateBig:30,lateBigFine:25000};
+var L3_DEPTS=['Bếp','Phục vụ'];
+function _l3On(mi){return String(mi||'')>=L3_RULE.from;}
+function _l3Pad(n){return (n<10?'0':'')+n;}
+function _l3Fmt(n){n=Math.round(n||0);return (n<0?'-':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function _l3Esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _l3Today(){var d=new Date();return d.getFullYear()+'-'+_l3Pad(d.getMonth()+1)+'-'+_l3Pad(d.getDate());}
+function _l3ISO(s){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s||'').trim());return m?(m[3]+'-'+_l3Pad(+m[2])+'-'+_l3Pad(+m[1])):'';}
+function _l3DaysIn(mi){var p=String(mi).split('-');return new Date(+p[0],+p[1],0).getDate();}
+function _l3DM(d,mi){return d+'/'+(+String(mi).substring(5,7));}
+var L3_DOW=['CN','T2','T3','T4','T5','T6','T7'];
+// Các ngày trong tháng người này còn làm (theo Ngày vào / Ngày thôi trong hồ sơ). null = cả tháng không làm.
+function _l3EmpRange(real,mi){
+    var n=_l3DaysIn(mi),a=1,b=n,s=_l3ISO(real.startDate),e=_l3ISO(real.endDate),f=mi+'-01',t=mi+'-'+_l3Pad(n);
+    if((s&&s>t)||(e&&e<f))return null;
+    if(s&&s>f)a=+s.substring(8);
+    if(e&&e<t)b=+e.substring(8);
+    return a<=b?{from:a,to:b,n:n}:null;
+}
+// Bộ lọc "Từ ngày → đến ngày" của tab Tính lương (giống _prDayRange nhưng không theo đoạn)
+function _l3Filter(n){
+    var ea=document.getElementById('prFromDay'),eb=document.getElementById('prToDay');
+    var f=ea?parseInt(ea.value,10):NaN,t=eb?parseInt(eb.value,10):NaN;
+    if(isNaN(f)||f<1)f=1;if(isNaN(t)||t<1||t>n)t=n;if(f>n)f=n;if(f>t){var x=f;f=t;t=x;}
+    return {from:f,to:t};
+}
+// Phần của tháng mà dòng lương này chiếm (để chia TN / CC): ngày làm trong hồ sơ ∩ đoạn lương ∩ bộ lọc ngày
+function _l3Frac(emp,mi){
+    var real=emp._kyReal||emp,n=_l3DaysIn(mi),r=_l3EmpRange(real,mi);
+    if(!r)return {f:0,from:0,to:-1,days:0,n:n};
+    var a=r.from,b=r.to;
+    if(emp._ky&&emp._ky.mi===mi){a=Math.max(a,emp._ky.from);b=Math.min(b,emp._ky.to);}
+    var fl=_l3Filter(n);a=Math.max(a,fl.from);b=Math.min(b,fl.to);
+    var d=Math.max(0,b-a+1);
+    return {f:d/n,from:a,to:b,days:d,n:n};
+}
+function _l3Keys(ds,real){var ks=[ds+'-'+real.id];L3_DEPTS.forEach(function(d){ks.push(ds+'-'+real.id+'@'+d);});return ks;}
+// 1 = có đi làm (ở bất kỳ bộ phận nào), 2 = chủ ghi mã "L" (nghỉ lễ), 0 = nghỉ
+function _l3DayWorked(ds,real){
+    var ks=_l3Keys(ds,real),lc=false;
+    for(var i=0;i<ks.length;i++){
+        var k=ks[i],co=attConvertOverrides[k];
+        if(String(attendanceData[k]||'').toUpperCase()==='L')lc=true;
+        if(co&&co.nc!==undefined){if(co.nc>0)return 1;continue;}
+        var raw=_payrollRaw(k);
+        if(raw&&(_payrollHours(raw,schedules[k])||0)>0)return 1;
+    }
+    return lc?2:0;
+}
+function _l3Pick(v){return (v==='full'||v==='half'||v==='none')?v:'';}
+function _l3PickF(ovr,auto){return ovr==='full'?1:ovr==='half'?0.5:ovr==='none'?0:auto;}
+// Chuyên cần + trách nhiệm của 1 người trong tháng (xét cả tháng, mọi bộ phận). out.tn = phần trách nhiệm.
+function _l3CC(real,mi){
+    var r=_l3EmpRange(real,mi),today=_l3Today(),y=+mi.substring(0,4),m=+mi.substring(5,7),cur=null;
+    var out={f:1,auto:1,ex:0,weeks:[],upto:0,ovr:'',offs:0,sp:0,spDays:[]};
+    if(r)for(var d=r.from;d<=r.to;d++){
+        var ds=mi+'-'+_l3Pad(d);if(ds>=today)break;   // hôm nay chưa hết ngày: chưa xét
+        var dw=new Date(y,m-1,d).getDay();
+        if(!cur||dw===1){cur={from:d,to:d,off:[],ex:0};out.weeks.push(cur);}
+        cur.to=d;out.upto=d;
+        if(_l3DayWorked(ds,real))continue;
+        var hol=getHolidayMultiplier(ds)>0,o={d:d,dw:dw,hol:hol,sp:(dw===0||dw===6||hol)};
+        cur.off.push(o);out.offs++;
+        if(o.sp){out.sp++;out.spDays.push(o);}
+    }
+    out.weeks.forEach(function(w){
+        var wd=0,sp=0;w.off.forEach(function(o){if(o.sp)sp++;else wd++;});
+        w.ex=sp+Math.max(0,wd-1);out.ex+=w.ex;
+    });
+    var po=payrollOverrides[mi+'-'+real.id]||{};
+    out.auto=out.ex<=0?1:(out.ex===1?0.5:0);
+    out.ovr=_l3Pick(po.l3cc);
+    out.f=_l3PickF(out.ovr,out.auto);
+    var ta=out.sp<=0?1:(out.sp===1?0.5:0),to=_l3Pick(po.l3tn);
+    out.tn={auto:ta,ovr:to,f:_l3PickF(to,ta),sp:out.sp,days:out.spDays};
+    return out;
+}
+// Phút trễ của 1 khoá ngày — giờ quẹt vào (máy chấm công) so với giờ vào ca đầu tiên trong lịch, như dòng "Trễ 遲到" tab Chấm công
+// (chị sửa số phút ở đó thì theo số chị sửa: fixed = true)
+function _l3LateInfo(k){
+    var co=attConvertOverrides[k],raw=attTimesheetData[k],sh=schedules[k];
+    var s0=(sh&&sh.start)?String(sh.start).split(',')[0]:'',ci=(raw&&raw.checkin)?String(raw.checkin).substring(0,5):'';
+    if(co&&co.late!==undefined)return {min:(+co.late)>0?(+co.late):0,start:s0,checkin:ci,fixed:true};
+    var lm=(ci&&s0)?timeDiffMinutes(s0,ci):0;
+    return {min:lm>0?lm:0,start:s0,checkin:ci,fixed:false};
+}
+function _l3LateMin(k){return _l3LateInfo(k).min;}
+function _l3LateMap(po){var x=po&&po.l3late;return (x&&typeof x==='object'&&!Array.isArray(x))?x:{};}
+// Đi trễ của 1 người trong tháng. list = mọi ngày có phút trễ (kể cả ≤ 5 phút, để chị thấy) + ngày chị thêm tay.
+function _l3Late(real,mi){
+    var r=_l3EmpRange(real,mi),po=payrollOverrides[mi+'-'+real.id]||{},xo=_l3LateMap(po),y=+mi.substring(0,4),m=+mi.substring(5,7);
+    var out={n:0,nSmall:0,nBig:0,days:[],list:[],auto:0,pen:0,waived:!!po.l3noLate,edited:false,from:r?r.from:0,to:r?r.to:-1};
+    if(r)for(var d=r.from;d<=r.to;d++){
+        var ds=mi+'-'+_l3Pad(d),best=null,ov=xo[String(d)];
+        _l3Keys(ds,real).forEach(function(k){var x=_l3LateInfo(k);if(x.min>0&&(!best||x.min>best.min))best=x;});
+        if(!best&&ov!==1)continue;
+        var it={d:d,dw:new Date(y,m-1,d).getDay(),min:best?best.min:0,start:best?best.start:'',checkin:best?best.checkin:'',fixed:!!(best&&best.fixed),added:!best};
+        it.def=!!best&&best.min>L3_RULE.lateGrace;
+        it.big=it.min>L3_RULE.lateBig;
+        it.on=(ov===1||ov===0)?(ov===1):it.def;
+        if(it.on!==it.def)out.edited=true;
+        out.list.push(it);
+        if(it.on){out.n++;out.days.push(d);if(it.big)out.nBig++;else out.nSmall++;}
+    }
+    out.auto=_l3LateFine(out.nSmall,out.nBig);
+    out.pen=out.waived?0:out.auto;
+    return out;
+}
+// Tiền trừ: mỗi lần trễ TRÊN 30 phút 25.000; các lần đến 30 phút: 3 lần đầu không trừ, từ lần 4 mỗi lần 15.000
+function _l3LateFine(nSmall,nBig){return nBig*L3_RULE.lateBigFine+Math.max(0,nSmall-L3_RULE.lateFree)*L3_RULE.lateFine;}
+function _l3LateRuleTxt(){return 'trễ trên '+L3_RULE.lateBig+' phút: trừ '+_l3Fmt(L3_RULE.lateBigFine)+'/lần; trễ đến '+L3_RULE.lateBig+' phút: '+L3_RULE.lateFree+' lần đầu không trừ, từ lần thứ '+(L3_RULE.lateFree+1)+' trừ '+_l3Fmt(L3_RULE.lateFine)+'/lần';}
+function _l3LateDayTxt(it,mi){return _l3DM(it.d,mi)+(it.added?' (chị thêm)':((it.checkin?' vào '+it.checkin:'')+' trễ '+it.min+'p'+(it.big?' (trên '+L3_RULE.lateBig+'p)':'')));}
+// Ghi chú dòng phạt / trừ (hiện ở phiếu lương, Excel): ghi rõ từng ngày
+function _l3LateNote(lt,mi){
+    var on=lt.list.filter(function(it){return it.on;}).map(function(it){return _l3LateDayTxt(it,mi);});
+    var p=[];
+    if(lt.nBig)p.push('trên '+L3_RULE.lateBig+' phút: '+lt.nBig+' × '+_l3Fmt(L3_RULE.lateBigFine));
+    if(lt.nSmall)p.push('đến '+L3_RULE.lateBig+' phút: '+lt.nSmall+' lần, '+L3_RULE.lateFree+' lần đầu không trừ'+(lt.nSmall>L3_RULE.lateFree?', từ lần '+(L3_RULE.lateFree+1)+': '+(lt.nSmall-L3_RULE.lateFree)+' × '+_l3Fmt(L3_RULE.lateFine):''));
+    return 'Đi trễ 遲到 (trên '+L3_RULE.lateGrace+' phút) '+lt.n+' lần: '+on.join('; ')+' — '+p.join('; ');
+}
+// Gắn chi tiết cách tính mới vào kết quả của 1 dòng lương
+function _l3Wrap(emp,mi,pd,dept){
+    if(!pd||!emp||!mi||!_l3On(mi))return pd;
+    try{
+        var real=emp._kyReal||emp,cross=!!dept,main=!cross&&(!emp._ky||!!emp._ky.main);
+        var wt=emp.wageType||'monthly_hours';
+        var q={mi:mi,on:emp.type==='Fulltime'&&wt==='monthly_hours',cross:cross,main:main,tn:0,cc:0,tnLvl:0,ccLvl:0,late:null};
+        if(q.on&&!cross){
+            var es=getEffSalary(emp,mi),fr=_l3Frac(emp,mi),cc=_l3CC(real,mi);
+            q.tnLvl=es.responsibility||0;q.ccLvl=es.attendance||0;q.fr=fr;q.ccI=cc;q.tnI=cc.tn;
+            q.tn=Math.round(q.tnLvl*cc.tn.f*fr.f);q.cc=Math.round(q.ccLvl*cc.f*fr.f);
+            if(!(pd.nc>0)&&!(pd.holDetails&&pd.holDetails.length)){q.tn=0;q.cc=0;q.none=true;}   // dòng không có ngày công nào: không cộng phụ cấp
+        }
+        if(main){
+            var lt=_l3Late(real,mi);q.late=lt;
+            if(lt.pen>0){
+                var st=pd.ovr||{},o={};
+                for(var k in st)if(Object.prototype.hasOwnProperty.call(st,k))o[k]=st[k];
+                var items=(Array.isArray(st.deductItems)&&st.deductItems.length)?st.deductItems.slice():((st.deduct||0)>0?[{note:'',amount:st.deduct}]:[]);
+                items.push({note:_l3LateNote(lt,mi),amount:lt.pen,_l3:1});
+                o.deductItems=items;o.deduct=(st.deduct||0)+lt.pen;
+                pd.ovr=o;
+            }
+        }
+        pd.l3=q;
+    }catch(e){console.warn('Lương 12/2026: lỗi khi tính',e);}
+    return pd;
+}
+(function(){
+    var g0=getPayrollData,g1=getPayrollDataForDept;
+    getPayrollData=function(emp,mi){return _l3Wrap(emp,mi,g0.apply(this,arguments),null);};
+    getPayrollDataForDept=function(emp,mi,dept){return _l3Wrap(emp,mi,g1.apply(this,arguments),dept);};
+})();
+// ----- Dùng ở các chỗ tính tổng (va_luong3.js) -----
+function _l3Add(pd,ovr){var q=pd&&pd.l3;return (q&&q.on)?(q.tn+q.cc+((ovr&&ovr.otherAllowance)||0)):0;}   // phụ cấp cộng sau tiền công
+function _l3LatePen(pd){var q=pd&&pd.l3;return (q&&q.late)?q.late.pen:0;}
+function _l3FTxt(f){return f===1?'đủ 全額':f===0.5?'nửa 半額':'không có 無';}
+function _l3CcTxt(q){
+    if(!q||!q.ccI)return '';
+    var c=q.ccI;
+    return _l3FTxt(c.f)+(c.ovr?' (chị chỉnh tay 手動)':(c.ex?' — nghỉ lố '+c.ex+' ngày':''));
+}
+function _l3TnTxt(q){
+    if(!q||!q.tnI)return '';
+    var t=q.tnI;
+    return _l3FTxt(t.f)+(t.ovr?' (chị chỉnh tay 手動)':(t.sp?' — nghỉ T7/CN/lễ '+t.sp+' ngày':''));
+}
+// Ô PC TN / PC CC trong bảng lương FT: số ĐƯỢC NHẬN (từ 12/2026)
+function _l3Cell(pd,k,lvl){
+    var q=pd&&pd.l3;
+    if(!q||!q.on)return formatCurrency(lvl);
+    if(q.cross)return '<span style="color:#bbb" title="Dòng hỗ trợ: TN / CC đã cộng ở dòng bộ phận chính 已於主部門計">-</span>';
+    var v=q[k],L=k==='tn'?q.tnLvl:q.ccLvl,col=v<L?(v===0&&L>0?'#c62828':'#ef6c00'):'inherit';
+    var tip=k==='cc'?('Chuyên cần '+_l3CcTxt(q)):('Trách nhiệm '+_l3TnTxt(q));
+    if(q.fr&&q.fr.f<1)tip+=' · tính '+q.fr.days+'/'+q.fr.n+' ngày của tháng';
+    return '<span style="color:'+col+'" title="'+_l3Esc(tip+' · mức '+_l3Fmt(L))+'">'+formatCurrency(v)+'</span>'+(v!==L?'<br><span style="font-size:8px;color:#999">mức '+_l3Fmt(L)+'</span>':'');
+}
+function _l3V(pd,k,lvl){var q=pd&&pd.l3;return (q&&q.on)?(q.cross?0:q[k]):lvl;}   // số cho Excel
+// ----- Cửa sổ chi tiết 1 dòng lương -----
+function _l3Ctx(pd,ovr){
+    var q=pd&&pd.l3;if(!q)return null;
+    var lt=q.late;
+    return {on:q.on,cross:q.cross,none:!!q.none,frf:q.fr?q.fr.f:1,mi:q.mi,
+        cc0:q.cc,ccLvl:q.ccLvl,ccAutoF:q.ccI?q.ccI.auto:1,ccOvr:q.ccI?q.ccI.ovr:'',
+        tn0:q.tn,tnLvl:q.tnLvl,tnAutoF:q.tnI?q.tnI.auto:1,tnOvr:q.tnI?q.tnI.ovr:'',
+        pck0:(ovr&&ovr.otherAllowance)||0,
+        hasLate:!!lt,lateN:lt?lt.n:0,lateNBig:lt?lt.nBig:0,lateAuto:lt?lt.auto:0,waived:lt?lt.waived:false,
+        lateList:lt?lt.list.map(function(it){return {d:it.d,def:it.def,added:it.added,big:it.big};}):[],lateFrom:lt?lt.from:0,lateTo:lt?lt.to:-1};
+}
+function _l3SelF(id,ovr,autoF){var s=document.getElementById(id);return _l3PickF(s?s.value:ovr,autoF);}
+// Ngày chị gõ vào ô "Thêm ngày trễ": "12, 15" hoặc "12/12"; ngày đã có trong bảng thì bỏ qua
+function _l3LateAdded(q){
+    var el=document.getElementById('l3LateAdd'),out={days:[],bad:[]};if(!el||!q)return out;
+    var have={},mm=+String(q.mi||'').substring(5,7);
+    (q.lateList||[]).forEach(function(it){have[it.d]=1;});
+    String(el.value||'').split(/[,;\s]+/).forEach(function(s){
+        if(!s)return;
+        var m=/^(\d{1,2})(?:[\/\-.](\d{1,2}))?$/.exec(s),d=m?+m[1]:0;
+        if(!m||(m[2]&&+m[2]!==mm)||d<q.lateFrom||d>q.lateTo){out.bad.push(s);return;}
+        if(have[d])return;have[d]=1;out.days.push(d);
+    });
+    return out;
+}
+function _l3Live(ctx){
+    var q=ctx&&ctx.l3,out={add:0,late:0};if(!q)return out;
+    if(q.on){
+        var oa=document.getElementById('prOtherAllowance');
+        if(oa){var p=parseInt(oa.getAttribute('data-raw'),10);if(isNaN(p))p=parseInt(String(oa.value||'').replace(/\./g,''),10)||0;out.add+=p-q.pck0;}
+        if(!q.cross){
+            var tn=q.none?0:Math.round(q.tnLvl*_l3SelF('l3TnSel',q.tnOvr,q.tnAutoF)*q.frf);
+            out.add+=tn-q.tn0;
+            var ta=document.getElementById('l3TnAmt');if(ta)ta.textContent=_l3Fmt(tn);
+            var cc=q.none?0:Math.round(q.ccLvl*_l3SelF('l3CcSel',q.ccOvr,q.ccAutoF)*q.frf);
+            out.add+=cc-q.cc0;
+            var ca=document.getElementById('l3CcAmt');if(ca)ca.textContent=_l3Fmt(cc);
+        }
+        var ad=document.getElementById('l3AddDisp');if(ad)ad.textContent=_l3Fmt(parseInt(ad.getAttribute('data-base'),10)+out.add);
+    }
+    if(q.hasLate){
+        var n=q.lateN,nb,cbs=document.querySelectorAll('.l3LateCb');
+        if(cbs.length||document.getElementById('l3LateAdd')){
+            n=0;nb=0;for(var i=0;i<cbs.length;i++)if(cbs[i].checked){n++;if(cbs[i].getAttribute('data-big')==='1')nb++;}
+            var ax=_l3LateAdded(q);n+=ax.days.length;
+            var msg=document.getElementById('l3LateAddMsg');
+            if(msg)msg.innerHTML=ax.bad.length?'<span style="color:#c62828">Không hiểu / ngoài thời gian làm: '+_l3Esc(ax.bad.join(', '))+'</span>':(ax.days.length?'<span style="color:#2e7d32">+ '+ax.days.length+' ngày</span>':'');
+        }
+        if(nb===undefined)nb=q.lateNBig||0;   // (không có bảng: dùng số đã tính)
+        var auto=_l3LateFine(n-nb,nb);
+        var cb=document.getElementById('l3NoLate');out.late=(cb?cb.checked:q.waived)?0:auto;
+        var lc=document.getElementById('l3LateCnt');if(lc)lc.textContent=n;
+        var lbg=document.getElementById('l3LateBigCnt');if(lbg)lbg.textContent=nb;
+        var la=document.getElementById('l3LateAmt');if(la)la.textContent=out.late?('- '+_l3Fmt(out.late)):'0';
+    }
+    return out;
+}
+function _l3SelHtml(id,ovr,auto){
+    var at=auto===1?'đủ':auto===0.5?'nửa':'không',h='<select id="'+id+'" onchange="recalcGrandTotal()" style="padding:2px 6px;border:1px solid #ccc;border-radius:4px;font-size:10px">';
+    [['','Tự tính 自動 ('+at+')'],['full','Đủ 全額'],['half','Nửa 半額'],['none','Không 無']].forEach(function(o){h+='<option value="'+o[0]+'"'+(ovr===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+    return h+'</select>';
+}
+function _l3PopupHtml(pd,ovr){
+    var q=pd&&pd.l3;if(!q)return '';
+    if(!q.on&&!q.late)return '';
+    var fc=_l3Fmt,mi=q.mi,h='<div style="background:linear-gradient(135deg,#00695c,#00897b);color:white;padding:8px 14px;font-size:12px;font-weight:700;margin-top:12px"><i class="fas fa-calculator"></i> CÁCH TÍNH TỪ 12/2026 自2026年12月起計法</div>';
+    h+='<div style="border:1px solid #e0e0e0;border-top:none;padding:8px 12px;font-size:11px;line-height:1.7">';
+    if(q.on){
+        h+='<div style="color:#555">Tiền công = Lương CB × ngày công ÷ 26 · Tăng ca = Lương CB ÷ 26 ÷ giờ chuẩn × '+String(L3_RULE.otMul).replace('.',',')+' · Lễ = Lương CB ÷ 26 × 2. Sau đó cộng phụ cấp. 先算基本薪資，再加津貼</div>';
+        if(q.cross){
+            h+='<div style="color:#888">Dòng hỗ trợ: chỉ tính tiền công + tăng ca; TN / CC đã cộng ở dòng bộ phận chính. 支援列不重複計津貼</div>';
+        }else{
+            var frTxt=(q.fr&&q.fr.f<1)?' <span style="color:#888;font-size:10px">(tính '+q.fr.days+'/'+q.fr.n+' ngày của tháng)</span>':'';
+            var c=q.ccI||{weeks:[],auto:1,ex:0,ovr:'',upto:0},t=q.tnI||{auto:1,ovr:'',sp:0,days:[]};
+            // Trách nhiệm
+            h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">PC Trách nhiệm được nhận 責任津貼: <b id="l3TnAmt">'+fc(q.tn)+'</b>'+frTxt+_l3SelHtml('l3TnSel',t.ovr,t.auto)+'</div>';
+            h+='<div style="color:#666;font-size:10px;padding-left:8px">'+(t.days.length?'Nghỉ T7/CN/lễ 週末/國定假日休: '+t.days.map(function(o){return _l3DM(o.d,mi)+' ('+(o.hol?'lễ':L3_DOW[o.dw])+')';}).join(', ')+' → <b style="color:#c62828">'+(t.sp===1?'còn nửa':'không có')+'</b>':'Không nghỉ ngày T7/CN/lễ nào')+'<br><span style="color:#999">Nghỉ 1 ngày T7/CN/lễ còn nửa, từ 2 ngày không có.</span></div>';
+            // Chuyên cần
+            h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">PC Chuyên cần được nhận 全勤津貼: <b id="l3CcAmt">'+fc(q.cc)+'</b>'+frTxt+_l3SelHtml('l3CcSel',c.ovr,c.auto)+'</div>';
+            var wl=[];
+            c.weeks.forEach(function(w,i){
+                if(!w.off.length)return;
+                var ds=w.off.map(function(o){return o.d+(o.hol?' (lễ)':(o.sp?' ('+L3_DOW[o.dw]+')':''));}).join(', ');
+                wl.push('Tuần '+(i+1)+' ('+w.from+'–'+w.to+'): nghỉ '+ds+(w.ex?' → <b style="color:#c62828">lố '+w.ex+'</b>':''));
+            });
+            h+='<div style="color:#666;font-size:10px;padding-left:8px">'+(wl.length?wl.join('<br>'):'Không có ngày nghỉ')+(c.upto?'<br><span style="color:#999">Đã xét tới ngày '+c.upto+'. Mỗi tuần được nghỉ 1 ngày T2–T6 (không trùng lễ); lố 1 ngày còn nửa, lố 2 ngày không có.</span>':'<br><span style="color:#999">Chưa tới ngày nào để xét.</span>')+'</div>';
+            var pck=(ovr&&ovr.otherAllowance)||0;
+            h+='<div>PC Khác 其他津貼: <b>'+fc(pck)+'</b> <span style="color:#888;font-size:10px">(sửa ở ô PC Khác phía trên)</span></div>';
+        }
+        var base=_l3Add(pd,ovr);
+        h+='<div style="background:#e0f2f1;padding:4px 8px;border-radius:4px;margin-top:4px;text-align:right;font-weight:700">Phụ cấp cộng vào lương 津貼合計: <span id="l3AddDisp" data-base="'+base+'" style="color:#00695c;font-size:13px">'+fc(base)+'</span></div>';
+    }
+    if(q.late){
+        var lt=q.late,g=L3_RULE.lateGrace,th='padding:3px 6px;border-bottom:1px solid #ffe0b2;text-align:left;font-weight:600',td='padding:3px 6px';
+        h+='<div style="margin-top:6px;border-top:1px dashed #ddd;padding-top:6px"><b>Đi trễ trong tháng 本月遲到</b> <span style="color:#888;font-size:10px">(chỉ tính ngày vào trễ TRÊN '+g+' phút so với giờ vào ca 超過'+g+'分鐘才計)</span>';
+        if(lt.list.length){
+            h+='<table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:4px"><tr style="background:#fff8e1"><th style="'+th+'">Ngày 日期</th><th style="'+th+'">Giờ vào ca 上班</th><th style="'+th+'">Quẹt vào 打卡</th><th style="'+th+'">Trễ 遲到</th><th style="'+th+';text-align:center">Tính 計</th></tr>';
+            lt.list.forEach(function(it){
+                var tre=it.added?'<i>chị thêm tay 手動新增</i>':(it.min+' phút'+(it.fixed?' <span title="Số phút chị sửa ở tab Chấm công" style="color:#1565c0">(sửa ở Chấm công)</span>':'')+(it.min<=g?' <span style="color:#999">(không quá '+g+' phút)</span>':'')+(it.big?' <b style="color:#b71c1c">(trên '+L3_RULE.lateBig+' phút: '+fc(L3_RULE.lateBigFine)+')</b>':''));
+                h+='<tr style="border-bottom:1px solid #f5f5f5'+(it.on?'':';color:#aaa')+'"><td style="'+td+'">'+L3_DOW[it.dw]+' '+_l3DM(it.d,mi)+'</td><td style="'+td+'">'+(it.start||'-')+'</td><td style="'+td+'">'+(it.checkin||'-')+'</td><td style="'+td+'">'+tre+'</td><td style="'+td+';text-align:center"><input type="checkbox" class="l3LateCb" data-d="'+it.d+'" data-big="'+(it.big?1:0)+'"'+(it.on?' checked':'')+' onchange="recalcGrandTotal()"></td></tr>';
+            });
+            h+='</table>';
+        }else h+='<div style="color:#888;font-size:10px">Không có ngày nào vào trễ 本月無遲到</div>';
+        h+='<div style="font-size:10px;margin-top:4px">Thêm ngày trễ 新增遲到日: <input type="text" id="l3LateAdd" placeholder="vd: 12, 15" oninput="recalcGrandTotal()" style="width:90px;padding:2px 4px;border:1px solid #ccc;border-radius:4px;font-size:10px"> <span id="l3LateAddMsg"></span></div>';
+        h+='<div>Tính <b id="l3LateCnt">'+lt.n+'</b> lần (trên '+L3_RULE.lateBig+' phút: <b id="l3LateBigCnt">'+lt.nBig+'</b>) · '+_l3LateRuleTxt()+': <b style="color:#c62828" id="l3LateAmt">'+(lt.pen?'- '+fc(lt.pen):'0')+'</b>';
+        h+=' <label style="font-size:10px;cursor:pointer;margin-left:8px"><input type="checkbox" id="l3NoLate" onchange="recalcGrandTotal()"'+(lt.waived?' checked':'')+'> Không trừ tháng này 本月不扣</label></div>';
+        h+='<div style="color:#999;font-size:10px">Bỏ dấu ở cột "Tính" = không tính ngày đó; tích vào ngày trễ không quá '+g+' phút = vẫn tính. Ngày gõ thêm tính như trễ đến '+L3_RULE.lateBig+' phút. Số phút trễ sửa được ở tab Chấm công.</div></div>';
+    }
+    h+='</div>';
+    return h;
+}
+function _l3SaveInput(ctx){
+    if(!ctx||!ctx.l3)return;
+    var q=ctx.l3,sel=document.getElementById('l3CcSel'),ts=document.getElementById('l3TnSel'),cb=document.getElementById('l3NoLate'),add=document.getElementById('l3LateAdd');
+    var cbs=document.querySelectorAll('.l3LateCb');
+    if(!sel&&!ts&&!cb&&!add&&!cbs.length)return;
+    var mk=ctx.mi+'-'+ctx.empId,o=payrollOverrides[mk]||{};
+    if(sel){if(sel.value)o.l3cc=sel.value;else delete o.l3cc;}
+    if(ts){if(ts.value)o.l3tn=ts.value;else delete o.l3tn;}
+    if(cb){if(cb.checked)o.l3noLate=1;else delete o.l3noLate;}
+    if(q.hasLate&&(add||cbs.length)){
+        var x={},info={};
+        (q.lateList||[]).forEach(function(it){info[it.d]=it;});
+        for(var i=0;i<cbs.length;i++){
+            var d=+cbs[i].getAttribute('data-d'),it=info[d];if(!it)continue;
+            if(it.added){if(cbs[i].checked)x[d]=1;}
+            else if(cbs[i].checked!==it.def)x[d]=cbs[i].checked?1:0;
+        }
+        _l3LateAdded(q).days.forEach(function(d){x[d]=1;});
+        if(Object.keys(x).length)o.l3late=x;else delete o.l3late;
+    }
+    if(payrollOverrides[mk]||Object.keys(o).length)payrollOverrides[mk]=o;
+}
+// ----- Cửa sổ phiếu lương từng người -----
+function _l3SheetRows(pd,ovr){
+    var q=pd&&pd.l3;if(!q||!q.on||q.cross)return '';
+    var fc=_l3Fmt,r=function(l,v,c){return '<tr style="background:white;border-bottom:1px solid #eee"><td style="padding:6px 10px;color:'+(c||'#333')+';font-size:11px">'+l+'</td><td style="padding:6px 10px;text-align:right;color:'+(c||'#333')+';font-size:11px;width:35%">'+v+'</td></tr>';};
+    var tl=q.tnI&&q.tnI.f<1,cl=q.ccI&&q.ccI.f<1;
+    var h=r('PC Trách nhiệm được nhận <span style="font-size:9px;color:#888">責任津貼</span>'+(tl?' <span style="font-size:9px;color:#c62828">('+_l3Esc(_l3TnTxt(q))+')</span>':''),fc(q.tn),tl?'#c62828':'');
+    h+=r('PC Chuyên cần được nhận <span style="font-size:9px;color:#888">全勤津貼</span>'+(cl?' <span style="font-size:9px;color:#c62828">('+_l3Esc(_l3CcTxt(q))+')</span>':''),fc(q.cc),cl?'#c62828':'');
+    if((ovr&&ovr.otherAllowance)||0)h+=r('PC Khác <span style="font-size:9px;color:#888">其他津貼</span>',fc(ovr.otherAllowance));
+    return h;
+}
+function _l3SheetSum(pd,ovr){
+    var q=pd&&pd.l3;if(!q||!q.on)return '';var a=_l3Add(pd,ovr);if(!a)return '';
+    return '<tr style="border-bottom:1px solid #eee"><td style="padding:8px 14px;font-size:11px">Phụ cấp <span style="font-size:9px;color:#888">津貼</span></td><td style="padding:8px 14px;text-align:right;font-size:11px;color:#00695c;width:40%">'+_l3Fmt(a)+'</td></tr>';
+}
+// ----- "Cần xem lại trước khi trả lương": ai bị bớt trách nhiệm / chuyên cần / bị trừ đi trễ -----
+function _l3Review(mi){
+    var out=[];if(!_l3On(mi))return out;
+    _l2ActiveList(mi).forEach(function(emp){
+        var nm='<b>'+_l3Esc(emp.name)+'</b> ('+_l3Esc(emp.id)+')';
+        if(emp.type==='Fulltime'&&(emp.wageType||'monthly_hours')==='monthly_hours'){
+            var c=_l3CC(emp,mi),t=c.tn;
+            if((emp.responsibility||emp.probResponsibility)&&t.f<1)out.push({kind:'l3',text:nm+': trách nhiệm còn <b>'+(t.f===0.5?'nửa':'0')+'</b>'+(t.ovr?' (chị chỉnh tay)':' — nghỉ T7/CN/lễ '+t.sp+' ngày ('+t.days.map(function(o){return _l3DM(o.d,mi);}).join(', ')+')')+'. 責任津貼減少'});
+            if((emp.attendance||emp.probAttendance)&&c.f<1)out.push({kind:'l3',text:nm+': chuyên cần còn <b>'+(c.f===0.5?'nửa':'0')+'</b>'+(c.ovr?' (chị chỉnh tay)':' — nghỉ lố '+c.ex+' ngày (xét tới ngày '+c.upto+')')+'. 全勤津貼減少'});
+        }
+        var lt=_l3Late(emp,mi);
+        if(lt.auto>0)out.push({kind:'l3',text:nm+': đi trễ (trên '+L3_RULE.lateGrace+' phút) <b>'+lt.n+' lần</b>'+(lt.nBig?' (có '+lt.nBig+' lần trên '+L3_RULE.lateBig+' phút)':'')+' → '+(lt.waived?'chị đã chọn không trừ':'trừ <b>'+_l3Fmt(lt.pen)+'</b>')+' (ngày '+lt.days.join(', ')+'). 遲到扣款'});
+    });
+    return out;
+}
+(function(){
+    if(typeof _l2Review!=='function')return;
+    var r0=_l2Review;
+    _l2Review=function(mi){var out=r0(mi);try{out=out.concat(_l3Review(mi));}catch(e){console.warn('Lương 12/2026: lỗi danh sách xem lại',e);}return out;};
+})();
+// ----- Khung "Đi trễ tháng …" ở tab Tính lương (dưới khung "Cần xem lại"): mọi người có ngày vào trễ, từng ngày, bấm Sửa -----
+var _l3LateOpen=false;
+function _l3LateToggle(){_l3LateOpen=!_l3LateOpen;var b=document.getElementById('l3LateList');if(b)b.style.display=_l3LateOpen?'block':'none';var t=document.getElementById('l3LateHint');if(t)t.textContent=_l3LateOpen?'(bấm để ẩn)':'(bấm để xem từng ngày)';}
+function _l3LateBoxHtml(mi){
+    if(!_l3On(mi))return '';
+    var rows=[],tot=0,nPen=0,g=L3_RULE.lateGrace;
+    _l2ActiveList(mi).forEach(function(emp){
+        var lt=_l3Late(emp,mi);if(!lt.list.length)return;
+        rows.push({e:emp,lt:lt});tot+=lt.pen;if(lt.pen>0)nPen++;
+    });
+    rows.sort(function(a,b){return (b.lt.n-a.lt.n)||String(a.e.name).localeCompare(String(b.e.name));});
+    var h='<div style="margin:8px 0;padding:8px 12px;background:#fffdf7;border:1px solid #ffcc80;border-radius:6px;font-size:11px;color:#4e342e">';
+    h+='<div style="font-weight:700;font-size:12px;cursor:pointer" onclick="_l3LateToggle()"><i class="fas fa-user-clock" style="color:#e65100"></i> Đi trễ tháng '+(+mi.substring(5,7))+'/'+mi.substring(0,4)+' 本月遲到: '+rows.length+' người có ngày vào trễ · '+nPen+' người bị trừ, tổng '+_l3Fmt(tot)+'đ <span id="l3LateHint" style="font-weight:400;color:#888">'+(_l3LateOpen?'(bấm để ẩn)':'(bấm để xem từng ngày)')+'</span></div>';
+    h+='<div id="l3LateList" style="display:'+(_l3LateOpen?'block':'none')+';margin-top:6px">';
+    if(!rows.length)h+='<div style="color:#888">Chưa có ai vào trễ trong tháng này. 本月無人遲到</div>';
+    else{
+        var th='padding:4px 6px;border-bottom:2px solid #ffcc80;text-align:left;white-space:nowrap',td='padding:4px 6px;border-bottom:1px solid #f3e5d0;vertical-align:top';
+        h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="background:#fff3e0"><th style="'+th+'">Nhân viên 員工</th><th style="'+th+'">Ngày vào trễ (giờ quẹt · số phút) 遲到日</th><th style="'+th+';text-align:center">Số lần tính 計次</th><th style="'+th+';text-align:right">Trừ 扣款</th><th style="'+th+'"></th></tr>';
+        rows.forEach(function(r){
+            var lt=r.lt,e=r.e,chips='';
+            lt.list.forEach(function(it){
+                var tip=it.added?'Chị thêm tay':('Giờ vào ca '+(it.start||'?')+' · quẹt vào '+(it.checkin||'?')+' · trễ '+it.min+' phút'+(it.fixed?' (số phút sửa ở Chấm công)':'')+(it.big?' · trên '+L3_RULE.lateBig+' phút: trừ '+_l3Fmt(L3_RULE.lateBigFine):''));
+                if(!it.on)tip+=it.def?' · chị bỏ, không tính':' · không quá '+g+' phút, không tính';
+                else if(!it.def&&!it.added)tip+=' · chị tích tính';
+                chips+='<span title="'+_l3Esc(tip)+'" style="display:inline-block;margin:1px 4px 1px 0;padding:0 5px;border-radius:3px;white-space:nowrap;'+(it.on?(it.big?'background:#c62828;color:white;font-weight:700':'background:#ffebee;color:#c62828'):'background:#f5f5f5;color:#aaa;text-decoration:line-through')+'">'+_l3DM(it.d,mi)+' '+(it.added?'thêm tay':((it.checkin?it.checkin+' · ':'')+it.min+'p'))+'</span>';
+            });
+            var pen=lt.waived&&lt.auto?'<span style="color:#888">không trừ (chị chọn)</span>':(lt.pen?'<b style="color:#c62828">- '+_l3Fmt(lt.pen)+'</b>':'0');
+            h+='<tr><td style="'+td+';white-space:nowrap"><b>'+_l3Esc(e.name)+'</b> <span style="color:#999">'+_l3Esc(e.id)+'</span><br><span style="color:#999;font-size:10px">'+(e.type==='Fulltime'?'Chính thức':'Part-time')+(e.dept?' · '+_l3Esc(e.dept):'')+'</span></td>';
+            h+='<td style="'+td+'">'+chips+'</td><td style="'+td+';text-align:center"><b>'+lt.n+'</b>'+(lt.nBig?'<br><span style="font-size:9px;color:#b71c1c">'+lt.nBig+' lần trên '+L3_RULE.lateBig+'p</span>':'')+(lt.edited?' <span title="Có ngày chị chỉnh tay" style="color:#1565c0">✎</span>':'')+'</td><td style="'+td+';text-align:right;white-space:nowrap">'+pen+'</td>';
+            h+='<td style="'+td+'"><button class="btn btn-outline" style="padding:2px 8px;font-size:10px;white-space:nowrap" onclick="openPayrollDetail(\''+_l3Esc(e.id)+'\',\''+mi+'\',null,null)"><i class="fas fa-edit"></i> Sửa 修改</button></td></tr>';
+        });
+        h+='</table></div>';
+    }
+    h+='<div style="color:#999;font-size:10px;margin-top:4px">Đỏ = có tính (nền đỏ đậm = trễ trên '+L3_RULE.lateBig+' phút); xám gạch ngang = không tính (không quá '+g+' phút, hoặc chị bỏ). Cách trừ: '+_l3LateRuleTxt()+'. Bấm "Sửa" để tích / bỏ từng ngày, thêm ngày, hoặc chọn không trừ.</div>';
+    h+='</div></div>';
+    return h;
+}
+function _l3RenderLateBox(mi){
+    var rb=document.getElementById('l2ReviewBox');if(!rb||!rb.parentNode)return;
+    var box=document.getElementById('l3LateBox');
+    if(!box){box=document.createElement('div');box.id='l3LateBox';}
+    if(box.parentNode!==rb.parentNode||box.previousSibling!==rb)rb.parentNode.insertBefore(box,rb.nextSibling);
+    box.innerHTML=_l3LateBoxHtml(mi);
+}
+(function(){
+    if(typeof _l2RenderReview!=='function')return;
+    var r0=_l2RenderReview;
+    _l2RenderReview=function(mi){r0.apply(this,arguments);try{_l3RenderLateBox(mi);}catch(e){console.warn('Lương 12/2026: lỗi khung đi trễ',e);}};
+})();
 </script>
 </body>
 </html>
