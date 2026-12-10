@@ -13524,6 +13524,17 @@ function _caDlgApply(){
 //   - đồng bộ chung:      _ban2.ready, _ncPullNow(cb), NC_XEMTHU, BAN2_MODE
 var _dkLuu;if(_dkLuu===undefined)_dkLuu=null;      // bản lưu cấu hình của chủ, đi theo dữ liệu của trang (khoá regConfig)
 var _dk={dept:'B',cfg:null,kyChung:null,tt:'cu',daDoc:false,thu:false,gen:0,genKy:0,srv:null,plan:null,o:{},suaCa:[],rCa:[],tuKhoa:{}};
+// 10/12/2026 — GIỜ ĐĂNG KÝ BỊ LỆCH 26 PHÚT: sheet ShiftRegistrations tự đổi giờ 1 đoạn ("17:00") sang kiểu giờ, máy chủ đọc lại SỚM 26 phút
+// ("17:00" -> "16:34", "18:30" -> "18:04"). Giờ nhiều đoạn ("09:00,13:00") là chữ nên không lệch. Mọi ô chọn giờ chỉ có phút 00/30, giờ bị lệch luôn có
+// phút chia 15 dư 4 -> trả lại giờ thật NGAY KHI ĐỌC (mọi chỗ dùng: bảng, áp vào lịch, chủ sửa/xoá 1 ngày ghi lại các ngày khác, danh sách tổng).
+// Máy chủ giữ nguyên; giờ gửi lên vẫn là giờ thật nên không lệch dồn.
+function _dkGioThat(v){var m=/^\s*(\d{1,2}):(\d{2})\s*$/.exec(v==null?'':String(v));if(!m||(+m[2])%15!==4)return v;var t=((+m[1])*60+(+m[2])+26)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function _dkSuaGioDS(list){(list||[]).forEach(function(r){if(r&&typeof r==='object'){r.start=_dkGioThat(r.start);r.end=_dkGioThat(r.end);}});return list;}
+var _dk0_portalApiCall=portalApiCall;
+portalApiCall=function(params,callback){
+    if(!params||params.action!=='getRegistrations')return _dk0_portalApiCall(params,callback);
+    return _dk0_portalApiCall(params,function(r){if(r&&r.success)_dkSuaGioDS(r.registrations);callback(r);});
+};
 //   tt: 'cu' = chưa bật (y như trang cũ) | 'bat' = đang đăng ký riêng | 'mat' = máy chủ mất cấu hình, còn bản lưu | 'loi' = chưa đọc được máy chủ
 var _DK_TEN={B:'Bếp',P:'Phục vụ'},_DK_TEN2={B:'Bếp 廚房',P:'Phục vụ 服務'},_DK_MAX=40000;
 // Ca mặc định cho nhân viên chọn khi mới bật (theo ca thật 11/2026; chủ đổi trong "Quy tắc đăng ký"). Bếp còn thêm mọi ca có tên riêng (A, B, C…).
