@@ -3497,7 +3497,7 @@ function buildKitchenWeek(emps,w,dn){
                     if(letter){
                         var ac=_caChipColor(letter,'Bếp');
                         var _bgK=_customK||ac.bg;
-                        cellH='<span title="'+_caTimeText(sh.start,sh.end,' / ')+'" style="background:'+_bgK+';color:'+ac.color+';border:1.5px solid '+ac.border+';padding:5px 13px;border-radius:6px;font-weight:800;font-size:18px">'+letter+'</span>';
+                        cellH='<span title="'+_caTimeText(sh.start,sh.end,' / ')+'" style="background:'+_bgK+';color:'+ac.color+';border:1.5px solid '+ac.border+';padding:2px 9px;border-radius:5px;font-weight:800;font-size:13px">'+letter+'</span>'+_caGioHtml(sh,0);
                     }else{
                         var _sPK=sh.start.split(','),_ePK=sh.end.split(',');
                         var _timeTxt=_sPK.map(function(sp,idx){return fmt(sp)+'-'+fmt(_ePK[idx]||'');}).join('<br>');
@@ -3830,8 +3830,8 @@ function loadScheduleMonth(){
                         var note=lb.n||'';
                         if(letter){
                             var ac=_caChipColor(letter,'Bếp');
-                            cellH='<div style="display:inline-flex;align-items:center;gap:3px">';
-                            cellH+='<span title="'+_caTimeText(sh.start,sh.end,' / ')+'" style="background:'+ac.bg+';color:'+ac.color+';border:1.5px solid '+ac.border+';padding:2px 7px;border-radius:4px;font-weight:800;font-size:12px">'+letter+'</span>';
+                            cellH='<div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 4px">';
+                            cellH+='<span title="'+_caTimeText(sh.start,sh.end,' / ')+'" style="background:'+ac.bg+';color:'+ac.color+';border:1.5px solid '+ac.border+';padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px">'+letter+'</span>'+_caGioHtml(sh,1);
                             cellH+='</div>';
                             // zone removed per user request
                         }else{
@@ -12922,6 +12922,22 @@ function _caAppendLegend(clone){
 }
 // Excel lịch: 'A (10-13 / 16-22)' cho ô hiện tên ca, '10-13 / 16-22' cho ô hiện giờ
 function _caCellText(key,sh,dept){var n=_caGridName(key,sh,dept),t=_caTimeText(sh.start,sh.end,' / ');return n?(n+' ('+t+')'):t;}
+// 18/12/2026 (chị): ô có TÊN ca ở lưới Bếp hiện luôn GIỜ của ca — lưới tuần: dòng ngay dưới tên ca; lưới tháng: bên cạnh (cột hẹp thì xuống dòng).
+// Giờ = giờ đã lưu của chính ô đó (ca đổi giờ "áp dụng từ ngày D" thì ô trước D vẫn hiện giờ cũ). Có ở cả "Tải ảnh". class caGio để bài thử nhận ra.
+var CA_HIEN_GIO=true;
+// giờ đủ phút 'HH:MM' (9 -> 09:00, 17 -> 17:00, 9:30 -> 09:30) cho dòng giờ dưới tên ca
+function _caHHMM(t){var m=String(t==null?'':t).replace(/\s/g,'').match(/^(\d{1,2})(?::(\d{1,2}))?$/);if(!m)return String(t==null?'':t);return (m[1].length<2?'0':'')+m[1]+':'+(m[2]?(m[2].length<2?'0':'')+m[2]:'00');}
+// các đoạn của ca: ['11:30 - 17:00','18:00 - 21:30'] (cách hai bên gạch ngang cho dễ nhìn)
+function _caGioDoan(s,e){var ss=String(s||'').split(','),es=String(e||'').split(','),out=[];for(var i=0;i<ss.length;i++){if(ss[i])out.push(_caHHMM(ss[i])+' - '+_caHHMM(es[i]||''));}return out;}
+function _caGioHtml(sh,thang){
+    if(!CA_HIEN_GIO||!sh||!sh.start||!sh.end)return '';
+    // mỗi đoạn ca 1 dòng, ghi đủ phút + cách gạch ngang: '10:00 - 13:00' / '16:00 - 22:00'; chữ vừa đậm (600), không đen kịt
+    var p=_caGioDoan(sh.start,sh.end),h=[];
+    for(var i=0;i<p.length;i++)h.push(_caEsc(p[i]));
+    var t=h.join('<br>');
+    return thang?'<span class="caGio" style="display:inline-block;text-align:left;line-height:1.25;font-size:11px;font-weight:600;color:#333;white-space:nowrap">'+t+'</span>'
+                :'<div class="caGio" style="margin-top:4px;line-height:1.3;font-size:13px;font-weight:600;color:#333;white-space:nowrap">'+t+'</div>';
+}
 
 // ----- Thanh ca ghim (ĐÈ renderQuickBars): vẽ từ danh mục; ca có tên nào cũng kèm giờ; thêm nút "Thiết lập ca" -----
 function renderQuickBars(){
