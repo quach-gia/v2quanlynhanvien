@@ -13258,7 +13258,7 @@ function _caOpen(dept){
         var ss=c.start.split(','),es=c.end.split(','),raw=_caArr(type)[c.idx];
         rows.push({id:c.id,raw:raw,cat:c,name:c.named?c.name:'',s1:ss[0]||'',e1:es[0]||'',s2:ss[1]||'',e2:es[1]||'',locked:ss.length>2,
             color:c.color||'',cTouched:false,hasC:!!(raw&&_caColor(raw.c)),key:c.key||'',
-            oS:c.start,oE:c.end,oName:c.name,oNamed:c.named,use:_caCountUse(type,c,today,map),pend:c.named?_caPending(c,today):null,del:false,isNew:false});
+            oS:c.start,oE:c.end,oName:c.name,oNamed:c.named,use:_caCountUse(type,c,today,map),pend:c.named?_caPending(c,today):null,last:c.named?_caLastChange(c):null,del:false,isNew:false});
     });
     _caDlg={type:type,rows:rows,step:'edit',changes:[],valid:null,from:'',bulk:true,err:'',bad:-1,orig:'',t0:Date.now(),base:JSON.stringify(_caArr(type)||null),busy:false};
     _caDlg.orig=_caDlgSig();
@@ -13292,6 +13292,7 @@ function _caRowTimes(r){
 function _caDlgRender(){
     var d=_caDlg,body=document.getElementById('caBody');if(!d||!body)return;
     if(d.step==='confirm'){body.innerHTML=_caDlgConfirmHtml();return;}
+    if(d.step==='redate'){body.innerHTML=_caRdHtml();return;}
     var h='',delUse=[];
     h+='<div class="ca-tabs">';
     h+='<button type="button" class="ca-tab" id="caTabK" onclick="_caDlgSwitch(\'K\')"'+(d.type==='K'?' style="background:#8B0000;color:white"':'')+'><i class="fas fa-fire"></i> Bếp 廚房</button>';
@@ -13318,6 +13319,10 @@ function _caDlgRender(){
             h+='<td data-l="Đoạn 1 第1段"><select id="ca_s1_'+i+'" onchange="_caDlgTouch()" title="Giờ bắt đầu 開始"'+dis+'>'+_caTimeOpts(r.s1,r.isNew)+'</select> → <select id="ca_e1_'+i+'" onchange="_caDlgTouch()" title="Giờ kết thúc 結束"'+dis+'>'+_caTimeOpts(r.e1,r.isNew)+'</select></td>';
             h+='<td data-l="Đoạn 2 (ca gãy) 第2段"><select id="ca_s2_'+i+'" onchange="_caDlgTouch()" title="Giờ bắt đầu 開始"'+dis+'>'+_caTimeOpts(r.s2,true)+'</select> → <select id="ca_e2_'+i+'" onchange="_caDlgTouch()" title="Giờ kết thúc 結束"'+dis+'>'+_caTimeOpts(r.e2,true)+'</select>';
             if(r.pend)h+='<div class="ca-sub">Giờ này áp dụng từ '+_caDM(r.pend.from)+'; trước đó: '+_caEsc(_caTimeText(r.pend.start,r.pend.end,' / '))+'<br>此時間自 '+_caDM(r.pend.from)+' 起適用</div>';
+            if(_caRdShow(r)){
+                if(!r.pend)h+='<div class="ca-sub">Giờ này dùng từ '+_caDM(r.last.from)+'; trước đó: '+_caEsc(_caTimeText(r.last.E.s,r.last.E.e,' / '))+'<br>此時間自 '+_caDM(r.last.from)+' 起適用</div>';
+                h+='<button type="button" class="ca-mini" id="ca_rd_'+i+'" onclick="_caRdOpen('+i+')" title="Dời ngày bắt đầu dùng giờ mới (kể cả về ngày đã qua) 更改新時間的生效日（可改為過去日期）" style="margin-top:3px;font-size:11px;color:#e65100;border-color:#ffb74d"><i class="fas fa-calendar-alt"></i> Đổi ngày áp dụng 改生效日</button>';
+            }
             h+='</td>';
         }
         h+='<td data-l="Tổng 時數" style="font-weight:700;color:#1565c0">'+(hrs>0?_caHrs(hrs)+'h':'–')+'</td>';
@@ -13464,6 +13469,131 @@ function _caDlgBack(){if(!_caDlgOn())return;_caDlg.step='edit';_caDlgRender();}
 function _caDlgBulk(on){if(_caDlgOn())_caDlg.bulk=!!on;}
 // Ngày áp dụng: không nhận ngày đã qua
 function _caDlgFrom(v){if(!_caDlgOn())return;var today=_caToday();if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v))||v<today)v=today;_caDlg.from=v;if(_caDlg.step==='confirm')_caDlgRender();}
+
+// ===== ĐỔI NGÀY ÁP DỤNG của lần đổi giờ gần nhất (19/12/2026) =====
+// Ca có tên vừa đổi giờ: h (mức giờ cũ) có mức E kết thúc ngày E.t -> giờ hiện tại dùng từ E.t+1. Chủ dời ngày đó về F (trước hoặc sau, kể cả ngày đã qua):
+//  - E.t := F-1 (các mức cũ hơn giữ nguyên; F phải sau mức cũ hơn ít nhất 1 ngày để E còn hiệu lực);
+//  - (tuỳ chọn, mặc định có) đổi luôn các ô trong khoảng dời: dời về TRƯỚC -> ô giờ cũ E trong [F, E.t] thành giờ mới;
+//    dời về SAU -> ô giờ mới trong [E.t+1, F-1] thành giờ cũ E. Chỉ đổi giờ ca (start/end); số liệu chấm công lưu trong ô giữ nguyên.
+//  - Ngày đã qua đổi giờ vào ca => phút đi trễ của ngày đó tính lại theo giờ mới (cửa sổ báo đỏ). Hoàn tác được (nút Hoàn tác của tab Lịch).
+var CA_RD_DAYS=45;   // nút "Đổi ngày áp dụng" hiện khi lần đổi giờ gần nhất áp dụng từ không quá 45 ngày trước (hoặc chưa tới ngày)
+function _caLastChange(c){
+    if(!c||!c.named||!c.hist||!c.hist.length)return null;
+    var E=null,prevT='',i,q;
+    for(i=0;i<c.hist.length;i++){q=c.hist[i];if(q&&q.t&&(!E||q.t>E.t))E=q;}
+    if(!E||(E.s===c.start&&E.e===c.end))return null;
+    for(i=0;i<c.hist.length;i++){q=c.hist[i];if(q&&q.t&&q!==E&&q.t<E.t&&q.t>prevT)prevT=q.t;}
+    return {E:{s:E.s,e:E.e,t:E.t},from:_caAddDays(E.t,1),prevT:prevT};
+}
+function _caRdShow(r){return !!(r&&r.last&&!r.isNew&&!r.del&&!r.locked&&(r.pend||r.last.from>=_caAddDays(_caToday(),-CA_RD_DAYS)));}
+function _caRdMin(lc){return lc&&lc.prevT?_caAddDays(lc.prevT,2):'';}
+function _caRdMax(){return _caAddDays(_caToday(),366);}
+// Các ô sẽ đổi khi dời ngày áp dụng về F: [{k, s, e}] (s,e = giờ ghi vào ô)
+function _caRdCells(type,c,lc,F,map){
+    var out=[],k,sh,ds,lo,hi,fs,fe,ts,te,has=Object.prototype.hasOwnProperty;
+    if(!c||!lc||!F||F===lc.from)return out;
+    if(F<lc.from){lo=F;hi=lc.E.t;fs=lc.E.s;fe=lc.E.e;ts=c.start;te=c.end;}
+    else{lo=lc.from;hi=_caAddDays(F,-1);fs=c.start;fe=c.end;ts=lc.E.s;te=lc.E.e;}
+    map=map||_caDeptMap();
+    for(k in schedules){
+        if(!has.call(schedules,k))continue;
+        sh=schedules[k];if(!sh||sh.start!==fs||sh.end!==fe)continue;
+        ds=k.substring(0,10);if(ds<lo||ds>hi)continue;
+        if(_caKeyType(k,map)!==type)continue;
+        out.push({k:k,s:ts,e:te});
+    }
+    out.sort(function(a,b){return a.k<b.k?-1:(a.k>b.k?1:0);});
+    return out;
+}
+function _caRdOpen(i){
+    if(!_caDlgOn()||_caDlg.step!=='edit')return;
+    _caDlgRead();_caDlgClearErr();
+    var d=_caDlg,r=d.rows[i];if(!_caRdShow(r))return;
+    if(_caDlgSig()!==d.orig){_caDlgErr('Chị đang sửa dở danh mục ca — bấm Lưu (hoặc Hủy) phần đó trước, rồi mới bấm «Đổi ngày áp dụng». 請先儲存或取消目前的修改，再按「改生效日」。',i);return;}
+    d.step='redate';d.rd={i:i,from:r.last.from,bulk:true};
+    _caDlgRender();
+}
+function _caRdFrom(v){
+    if(!_caDlgOn()||_caDlg.step!=='redate')return;
+    var rd=_caDlg.rd,lc=_caDlg.rows[rd.i].last,mn=_caRdMin(lc),mx=_caRdMax();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v)))v=lc.from;
+    if(mn&&v<mn)v=mn;if(v>mx)v=mx;
+    rd.from=v;_caDlgRender();
+}
+function _caRdBulk(on){if(_caDlgOn()&&_caDlg.rd)_caDlg.rd.bulk=!!on;}
+function _caRdHtml(){
+    var d=_caDlg,rd=d.rd,r=d.rows[rd.i],lc=r.last,c=r.cat,map=_caDeptMap(),today=_caToday(),F=rd.from,h='';
+    var nm=_caEsc(r.oName),gc=_caEsc(_caTimeText(lc.E.s,lc.E.e,' / ')),gm=_caEsc(_caTimeText(c.start,c.end,' / ')),mn=_caRdMin(lc);
+    var cells=_caRdCells(d.type,c,lc,F,map),truoc=F<lc.from,lo=truoc?F:lc.from,hi=truoc?lc.E.t:_caAddDays(F,-1);
+    h+='<div style="background:#fff8e1;border:1px solid #ffb300;border-radius:8px;padding:12px;font-size:13px;line-height:1.6">';
+    h+='<div style="font-weight:700;font-size:14px;color:#e65100;margin-bottom:8px"><i class="fas fa-calendar-alt"></i> Đổi ngày áp dụng giờ mới của ca «'+nm+'» 更改班別「'+nm+'」新時間的生效日</div>';
+    h+='<table class="ca-chg"><tbody><tr><td>Giờ cũ 原時間</td><td>'+gc+'</td></tr><tr><td>Giờ mới 新時間</td><td style="font-weight:700;color:#2e7d32">'+gm+'</td></tr><tr><td>Đang áp dụng từ 目前生效日</td><td>'+_caDMY(lc.from)+'</td></tr></tbody></table>';
+    h+='<div style="margin-top:10px"><label for="caRdFrom" style="font-weight:700">Giờ mới áp dụng từ ngày 新時間生效日：</label> <input type="date" id="caRdFrom" value="'+F+'"'+(mn?' min="'+mn+'"':'')+' max="'+_caRdMax()+'" onchange="_caRdFrom(this.value)" style="padding:5px;border:1px solid #bbb;border-radius:4px;font-size:14px"></div>';
+    if(F===lc.from){
+        h+='<div id="caRdSame" style="margin-top:8px;color:#666">Chọn ngày khác với ngày đang áp dụng ('+_caDMY(lc.from)+'). Chọn ngày <b>sớm hơn</b> nếu giờ mới thật ra đã dùng từ trước (sửa lại lịch cũ). 請選擇不同的日期；若新時間其實更早就已使用，請選較早的日期。</div>';
+    }else{
+        h+='<div id="caRdRange" style="margin-top:8px">'+(truoc?('Từ <b>'+_caDMY(lo)+'</b> đến <b>'+_caDMY(hi)+'</b> ca «'+nm+'» sẽ là giờ mới <b>'+gm+'</b>. '+_caDMY(lo)+' – '+_caDMY(hi)+' 改為新時間。'):('Từ <b>'+_caDMY(lo)+'</b> đến <b>'+_caDMY(hi)+'</b> ca «'+nm+'» quay về giờ cũ <b>'+gc+'</b>. '+_caDMY(lo)+' – '+_caDMY(hi)+' 恢復原時間。'))+'</div>';
+        if(cells.length){
+            h+='<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;cursor:pointer"><input type="checkbox" id="caRdBulk"'+(rd.bulk?' checked':'')+' onchange="_caRdBulk(this.checked)" style="margin-top:4px;width:18px;height:18px;flex:none"> <span><b>Đổi luôn '+cells.length+' ô đã xếp trong khoảng đó</b> sang giờ '+(truoc?'mới':'cũ')+' (giờ chấm công đã có trong ô giữ nguyên). 同時更新此期間已排的 '+cells.length+' 格。</span></label>';
+            var ds=cells.slice(0,30).map(function(q){var id=q.k.substring(11).split('@')[0],e=map[id];return _caDM(q.k.substring(0,10))+' '+_caEsc((e&&e.name)||id);});
+            h+='<div id="caRdList" style="margin:4px 0 0 26px;font-size:12px;color:#555">'+ds.join(' · ')+(cells.length>30?' …':'')+'</div>';
+        }else{
+            h+='<div id="caRdNoCell" style="margin-top:8px;color:#666">Trong khoảng đó chưa có ô nào xếp ca này nên không ô lịch nào bị đổi. 此期間尚無此班別的排班。</div>';
+        }
+        if(lo<=today)h+='<div id="caRdPast" style="margin-top:8px;color:#c62828;font-size:12px"><i class="fas fa-exclamation-circle"></i> Khoảng này có <b>ngày đã qua / hôm nay</b>: giờ vào ca của các ô đó đổi, nên số phút <b>đi trễ</b> của những ngày đó tính lại theo giờ mới (vd ca bắt đầu 09:30, quẹt vào 09:43 = trễ 13 phút). Giờ công tính lương vẫn theo giờ chị đã duyệt; chị vẫn bỏ tích từng ngày trễ được trong cửa sổ chi tiết lương. 此期間含已過日期：遲到分鐘數將依新時間重新計算；工時仍依已確認時間。</div>';
+    }
+    h+='</div>';
+    h+='<div id="caErr" class="ca-err" style="display:'+(d.err?'block':'none')+'">'+(d.err?'<i class="fas fa-exclamation-circle"></i> '+d.err:'')+'</div>';
+    h+=_caBusyHtml();
+    h+='<div class="form-actions ca-foot"><button type="button" class="btn btn-outline" id="caBackBtn" onclick="_caDlgBack()"><i class="fas fa-arrow-left"></i> Quay lại 返回</button><span><button type="button" class="btn btn-success" id="caRdOk" onclick="_caRdCommit()"'+(F===lc.from?' disabled':'')+'><i class="fas fa-check"></i> Xác nhận đổi ngày 確認</button></span></div>';
+    return h;
+}
+// Như _caDlgCommit: cửa sổ mở lâu thì lấy bản Cloud mới nhất trước; danh mục đã bị máy khác sửa thì không ghi
+function _caRdCommit(){
+    var d=_caDlg;if(!d||d.step!=='redate'||!d.rd||d.busy||d.rd.from===d.rows[d.rd.i].last.from)return;
+    if(typeof _ncPullNow!=='function'||(Date.now()-d.t0)<CA_PULL_MS){_caRdApply();return;}
+    d.busy=true;
+    ['caRdOk','caBackBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
+    var st=document.getElementById('caBusy');if(st)st.style.display='block';
+    _ncPullNow(function(){
+        if(_caDlg!==d)return;
+        d.busy=false;d.t0=Date.now();
+        if(JSON.stringify(_caArr(d.type)||null)!==d.base){
+            var type=d.type;_caClose();_caOpen(type);
+            _caDlgErr('Máy khác vừa sửa danh mục ca này nên ngày áp dụng CHƯA được đổi. Cửa sổ đã nạp lại danh mục mới nhất — xin làm lại. 其他裝置剛修改了班別設定，生效日尚未更改；已載入最新內容，請重新操作。');
+            return;
+        }
+        _caRdApply();
+    });
+}
+function _caRdApply(){
+    var d=_caDlg;if(!d||d.step!=='redate'||!d.rd)return;
+    var rd=d.rd,type=d.type,row=d.rows[rd.i],c=_caById(type,row.id),lc=c?_caLastChange(c):null,F=rd.from,mn,arr=_caArr(type),p;
+    if(!c||!lc||!row.last||lc.from!==row.last.from||lc.E.s!==row.last.E.s||lc.E.e!==row.last.E.e||c.start!==row.oS||c.end!==row.oE||!(p=arr[c.idx])||!Array.isArray(p.h)){
+        var t0=type;_caClose();_caOpen(t0);
+        _caDlgErr('Danh mục ca vừa thay đổi nên ngày áp dụng CHƯA được đổi — xin làm lại. 班別設定已變更，生效日尚未更改，請重新操作。');
+        return;
+    }
+    mn=_caRdMin(lc);if(F===lc.from||(mn&&F<mn))return;
+    _caTrack();
+    var map=_caDeptMap(),todo=rd.bulk?_caRdCells(type,c,lc,F,map):[];
+    schedPushUndo('Đổi ngày áp dụng ca 改生效日');
+    schedUndoStack[schedUndoStack.length-1].ca={K:JSON.parse(JSON.stringify(pinnedShiftsK)),SV:JSON.parse(JSON.stringify(pinnedShiftsSV)),colors:JSON.parse(JSON.stringify(shiftColors))};
+    _caUndoObj=schedules;
+    var arr2=JSON.parse(JSON.stringify(arr)),p2=arr2[c.idx],newT=_caAddDays(F,-1),done=false;
+    p2.h=p2.h.map(function(q){if(!done&&q&&q.t===lc.E.t&&q.s===lc.E.s&&q.e===lc.E.e){done=true;return {s:q.s,e:q.e,t:newT};}return q;});
+    p2.h.sort(function(a,b){var x=(a&&a.t)||'',y=(b&&b.t)||'';return x<y?-1:(x>y?1:0);});
+    todo.forEach(function(q){
+        var o=schedules[q.k],n={},f;
+        if(o&&typeof o==='object')for(f in o)if(Object.prototype.hasOwnProperty.call(o,f))n[f]=o[f];   // giữ số liệu chấm công lưu trong ô
+        n.start=q.s;n.end=q.e;schedules[q.k]=n;
+    });
+    if(type==='K')pinnedShiftsK=arr2;else pinnedShiftsSV=arr2;
+    activeShiftBrush=null;
+    _caClose();
+    saveData();reloadSchedule();
+    showSuccess('Đã đổi: ca «'+row.oName+'» dùng giờ mới từ '+_caDMY(F)+(todo.length?(' — đổi giờ '+todo.length+' ô'):'')+' 已更改生效日');
+}
 // Các mức giờ cũ (h) của một ca sau khi đổi giờ, giờ mới áp dụng từ ngày sau ngày before:
 //  - mức nào hết hiệu lực trước before: giữ nguyên;
 //  - mức đang hiệu lực quanh ngày áp dụng (vd lần đổi giờ trước còn chưa tới ngày áp dụng): cắt lại tới hết before;
